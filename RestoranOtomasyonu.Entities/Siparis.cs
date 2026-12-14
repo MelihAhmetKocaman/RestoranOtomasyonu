@@ -79,6 +79,15 @@ public class Siparis : VarlikTemel
     /// <summary>Müşterinin ödeyeceği tutar.</summary>
     public decimal GenelToplam => AraToplam - IndirimTutari;
 
+    /// <summary>Siparişe yapılan ödemeler; nakit ve kart karışık olabilir (parçalı ödeme).</summary>
+    public ICollection<Odeme> Odemeler { get; set; } = new List<Odeme>();
+
+    /// <summary>Şu ana kadar ödenen toplam tutar.</summary>
+    public decimal OdenenTutar => Odemeler.Sum(o => o.Tutar);
+
+    /// <summary>Hesabın kalan kısmı; tamamı ödendiyse 0.</summary>
+    public decimal KalanTutar => Math.Max(0, GenelToplam - OdenenTutar);
+
     /// <summary>
     /// Siparişe ürün ekler. Aynı ürün aynı notla zaten varsa yeni satır açmak yerine adedini artırır.
     /// </summary>
