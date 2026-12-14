@@ -8,11 +8,7 @@ namespace RestoranOtomasyonu.DataAccess;
 /// </summary>
 public class RestoranDbContext : DbContext
 {
-    /// <summary>Ayarlar dışarıdan verilmezse kullanılan yerel LocalDB bağlantısı.</summary>
-    private const string VarsayilanBaglanti =
-        @"Server=(localdb)\MSSQLLocalDB;Database=RestoranOtomasyonuDb;Trusted_Connection=True;TrustServerCertificate=True";
-
-    /// <summary>Varsayılan bağlantıyla bağlam oluşturur.</summary>
+    /// <summary>appsettings.json'daki bağlantı dizesiyle bağlam oluşturur.</summary>
     public RestoranDbContext()
     {
     }
@@ -34,6 +30,6 @@ public class RestoranDbContext : DbContext
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
         if (!optionsBuilder.IsConfigured)
-            optionsBuilder.UseSqlServer(VarsayilanBaglanti);
+            optionsBuilder.UseSqlServer(BaglantiAyarlari.BaglantiDizesi);
     }
 }
