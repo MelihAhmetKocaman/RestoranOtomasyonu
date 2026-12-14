@@ -54,6 +54,9 @@ public class Urun : VarlikTemel, IPasifYapilabilir
     /// <inheritdoc />
     public bool AktifMi { get; set; } = true;
 
+    /// <summary>Bu ürünün geçtiği sipariş kalemleri.</summary>
+    public ICollection<SiparisKalemi> SiparisKalemleri { get; set; } = new List<SiparisKalemi>();
+
     /// <inheritdoc />
     public override string GorunenAd => $"{Ad} ({Fiyat:N2} TL)";
 }

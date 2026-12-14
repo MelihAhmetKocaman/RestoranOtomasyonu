@@ -52,6 +52,9 @@ public class Personel : VarlikTemel, IPasifYapilabilir
     /// <inheritdoc />
     public bool AktifMi { get; set; } = true;
 
+    /// <summary>Bu personelin açtığı siparişler (1-N ilişki).</summary>
+    public ICollection<Siparis> Siparisler { get; set; } = new List<Siparis>();
+
     /// <summary>Ad ve soyadın birleşimi (veritabanına yazılmaz).</summary>
     public string AdSoyad => $"{Ad} {Soyad}";
 

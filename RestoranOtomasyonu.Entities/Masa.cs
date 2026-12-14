@@ -36,6 +36,9 @@ public class Masa : VarlikTemel, IPasifYapilabilir
     /// <inheritdoc />
     public bool AktifMi { get; set; } = true;
 
+    /// <summary>Bu masada açılmış siparişler (1-N ilişki).</summary>
+    public ICollection<Siparis> Siparisler { get; set; } = new List<Siparis>();
+
     /// <inheritdoc />
     public override string GorunenAd => $"Masa {MasaNo}";
 }
