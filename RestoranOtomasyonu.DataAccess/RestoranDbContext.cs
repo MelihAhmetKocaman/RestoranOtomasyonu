@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using RestoranOtomasyonu.DataAccess.BaslangicVerisi;
 using RestoranOtomasyonu.Entities;
 
 namespace RestoranOtomasyonu.DataAccess;
@@ -41,5 +42,6 @@ public class RestoranDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(RestoranDbContext).Assembly);
+        BaslangicVerileri.Uygula(modelBuilder);
     }
 }
