@@ -32,4 +32,14 @@ public class RestoranDbContext : DbContext
         if (!optionsBuilder.IsConfigured)
             optionsBuilder.UseSqlServer(BaglantiAyarlari.BaglantiDizesi);
     }
+
+    /// <summary>
+    /// Tablo, sütun ve ilişki ayarları Yapilandirmalar klasöründeki
+    /// IEntityTypeConfiguration sınıflarından otomatik olarak yüklenir.
+    /// </summary>
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(RestoranDbContext).Assembly);
+    }
 }
