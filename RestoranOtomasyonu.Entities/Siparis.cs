@@ -67,6 +67,70 @@ public class Siparis : VarlikTemel
     /// <summary>Siparişteki kalemler (1-N ilişki).</summary>
     public ICollection<SiparisKalemi> Kalemler { get; set; } = new List<SiparisKalemi>();
 
+    /// <summary>Sipariş hâlâ düzenlenebilir mi?</summary>
+    public bool AcikMi => Durum == SiparisDurumu.Acik;
+
+    /// <summary>İndirim öncesi toplam: tüm kalem tutarlarının toplamı.</summary>
+    public decimal AraToplam => Kalemler.Sum(k => k.Tutar);
+
+    /// <summary>Ara toplama uygulanan indirimin TL karşılığı.</summary>
+    public decimal IndirimTutari => Math.Round(AraToplam * IndirimOrani / 100m, 2);
+
+    /// <summary>Müşterinin ödeyeceği tutar.</summary>
+    public decimal GenelToplam => AraToplam - IndirimTutari;
+
+    /// <summary>
+    /// Siparişe ürün ekler. Aynı ürün aynı notla zaten varsa yeni satır açmak yerine adedini artırır.
+    /// </summary>
+    /// <returns>Eklenen ya da adedi artırılan kalem.</returns>
+    public SiparisKalemi KalemEkle(Urun urun, int adet = 1, string? not = null)
+    {
+        ArgumentNullException.ThrowIfNull(urun);
+        AcikOlmali();
+        if (!urun.AktifMi)
+            throw new InvalidOperationException($"'{urun.Ad}' satışta değil, siparişe eklenemez.");
+
+        var temizNot = string.IsNullOrWhiteSpace(not) ? null : not.Trim();
+        var mevcut = Kalemler.FirstOrDefault(k => k.UrunId == urun.Id && k.Not == temizNot);
+        if (mevcut != null)
+        {
+            mevcut.Adet = mevcut.Adet + adet;
+            return mevcut;
+        }
+
+        var kalem = new SiparisKalemi
+        {
+            UrunId = urun.Id,
+            Urun = urun,
+            Adet = adet,
+            BirimFiyat = urun.Fiyat,
+            Not = temizNot,
+            Siparis = this
+        };
+        Kalemler.Add(kalem);
+        return kalem;
+    }
+
+    /// <summary>Kalemin adedini azaltır; adet sıfıra inerse kalemi siparişten çıkarır.</summary>
+    public void KalemCikar(SiparisKalemi kalem, int adet = 1)
+    {
+        ArgumentNullException.ThrowIfNull(kalem);
+        AcikOlmali();
+        if (!Kalemler.Contains(kalem))
+            throw new InvalidOperationException("Bu kalem siparişe ait değil.");
+
+        if (adet >= kalem.Adet)
+            Kalemler.Remove(kalem);
+        else
+            kalem.Adet -= adet;
+    }
+
+    private void AcikOlmali()
+    {
+        if (!AcikMi)
+            throw new InvalidOperationException("Kapalı ya da iptal edilmiş siparişte değişiklik yapılamaz.");
+    }
+
     /// <inheritdoc />
     public override string GorunenAd => $"Sipariş #{Id} - {Masa?.GorunenAd ?? "Masa ?"}";
 }
