@@ -48,4 +48,18 @@ public abstract class ServisTemel
     /// <summary>Kaydı kimliğine göre getirir; yoksa KayitBulunamadiException fırlatır.</summary>
     protected static T Bul<T>(IDepo<T> depo, int id, string kayitTuru) where T : VarlikTemel =>
         depo.Getir(id) ?? throw new KayitBulunamadiException(kayitTuru, id);
+
+    /// <summary>
+    /// Pasif yapılabilen herhangi bir kaydı (kategori, ürün, masa, personel) aktif ya da pasif yapar.
+    /// Generic kısıt sayesinde yalnızca IPasifYapilabilir uygulayan sınıflarla çağrılabilir.
+    /// </summary>
+    protected void AktiflikAyarla<T>(int id, bool aktif, string kayitTuru)
+        where T : VarlikTemel, IPasifYapilabilir =>
+        Calistir(baglam =>
+        {
+            var depo = new EfDepo<T>(baglam);
+            var kayit = Bul(depo, id, kayitTuru);
+            kayit.AktifMi = aktif;
+            depo.Kaydet();
+        });
 }
