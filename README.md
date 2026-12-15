@@ -40,12 +40,37 @@ RestoranOtomasyonu.sln
 │   └── Odemeler/                   Odeme (soyut) → NakitOdeme, KartOdeme
 ├── RestoranOtomasyonu.DataAccess   EF Core DbContext, Fluent API, seed, migration'lar
 │   ├── Ayarlar/                    appsettings.json'dan bağlantı dizesi okuma
+│   ├── Depolar/                    IDepo<T> (generic arayüz) ve EfDepo<T>
 │   ├── Yapilandirmalar/            IEntityTypeConfiguration sınıfları
 │   ├── BaslangicVerisi/            Örnek menü, masa ve personel
 │   └── Migrations/
 ├── RestoranOtomasyonu.Business     Servisler ve iş kuralları
-└── RestoranOtomasyonu.WinUI        DevExpress formları (giriş noktası)
+│   ├── Istisnalar/                 RestoranException (soyut) ve türevleri, HataCevirici
+│   └── Servisler/                  ServisTemel (soyut), Menu, Masa, Personel, Siparis, Veritabani servisleri
+└── RestoranOtomasyonu.WinUI        DevExpress arayüzü (giriş noktası)
+    ├── AnaForm.cs                  Ribbon menülü ana pencere, modüller arası geçiş
+    ├── Moduller/                   ModulTemel (soyut) ve ekranlar
+    └── Yardimcilar/                Mesaj kutuları, ikonlar
 ```
+
+### Katmanlar arası akış ve hata yönetimi
+
+- Arayüz yalnızca servisleri çağırır; servisler veritabanına `IDepo<T>` üzerinden ulaşır.
+- Her servis metodu `ServisTemel.Calistir` içinde, kısa ömürlü bir `DbContext` ile ve `try/catch` altında çalışır.
+- EF Core ve SQL Server hataları `HataCevirici` ile anlamlı mesajlı istisnalara çevrilir:
+  `IsKuraliException` (kural ihlali), `DogrulamaException` (geçersiz girdi),
+  `KayitBulunamadiException`, `VeritabaniException` (bağlantı/kayıt hatası).
+- Arayüz bu mesajları `XtraMessageBox` ile gösterir; yakalanmayan hatalar da uygulamayı kapatmadan mesaj olarak gösterilir.
+- Siparişlerde kullanılmış kategori, ürün, masa ve personel silinmez, pasif yapılır (`SilmeSonucu.PasifYapildi`).
+
+### Başlıca iş kuralları
+
+- Aynı adla iki kategori, aynı kategoride aynı adla iki ürün, aynı numaralı iki masa açılamaz.
+- Dolu masaya ikinci sipariş açılamaz; dolu masa silinemez ya da pasif yapılamaz.
+- Pasif ürün veya pasif kategorideki ürün siparişe eklenemez.
+- Boş sipariş kapatılamaz; ödeme kalan tutarı aşamaz; nakit ödemede alınan para tutardan az olamaz.
+- Ödeme alınmış sipariş iptal edilemez; tamamı ödenen sipariş kapanır ve masa boşalır.
+- Sistemde en az bir aktif yönetici bulunmalıdır.
 
 ### Veritabanı tabloları ve ilişkiler
 
@@ -92,15 +117,18 @@ Bağlantı dizesi repoda tutulmaz. Örnek dosyayı kopyalayın, gerekirse sunucu
 Copy-Item RestoranOtomasyonu.WinUI\appsettings.example.json RestoranOtomasyonu.WinUI\appsettings.json
 ```
 
-### 4. Veritabanını oluşturun
+### 4. Veritabanı
+
+Uygulama ilk açılışta bekleyen migration'ları kendisi uygular; LocalDB üzerinde `RestoranOtomasyonuDb`
+veritabanı, tablolar ve örnek veriler (5 kategori, 24 ürün, 12 masa, 3 personel) otomatik oluşur.
+İsterseniz aynı işi komut satırından da yapabilirsiniz:
 
 ```powershell
 dotnet tool install --global dotnet-ef
 dotnet ef database update --project RestoranOtomasyonu.DataAccess --startup-project RestoranOtomasyonu.WinUI
 ```
 
-Bu komut LocalDB üzerinde `RestoranOtomasyonuDb` veritabanını, tabloları ve örnek verileri
-(5 kategori, 24 ürün, 12 masa, 3 personel) oluşturur.
+Veritabanına bağlanılamazsa uygulama açılış ekranından sonra nedenini bildiren bir mesaj gösterir.
 
 ### 5. Gemini API anahtarını tanımlayın
 
