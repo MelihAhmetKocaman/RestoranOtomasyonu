@@ -2,6 +2,7 @@ using DevExpress.Utils;
 using DevExpress.XtraBars;
 using DevExpress.XtraBars.Ribbon;
 using DevExpress.XtraEditors;
+using RestoranOtomasyonu.WinUI.Moduller;
 using RestoranOtomasyonu.WinUI.Yardimcilar;
 
 namespace RestoranOtomasyonu.WinUI;
@@ -29,6 +30,10 @@ public class AnaForm : RibbonForm
     private BarButtonItem _btnYenile = null!;
     private BarButtonItem _btnCikis = null!;
 
+    /// <summary>Bir kez oluşturulan modüller saklanır; tekrar açıldığında yeniden yaratılmaz.</summary>
+    private readonly Dictionary<Type, ModulTemel> _moduller = new();
+    private ModulTemel? _aktifModul;
+
     /// <summary>Ana formu ve menüsünü oluşturur.</summary>
     public AnaForm()
     {
@@ -49,6 +54,52 @@ public class AnaForm : RibbonForm
         Controls.Add(_ribbon);
         Ribbon = _ribbon;
         StatusBar = _durumCubugu;
+
+        ModulDugmeleriniBagla();
+        Shown += (_, _) => ModulGoster<GirisModulu>();
+    }
+
+    /// <summary>Ribbon düğmelerini açacakları modüllere bağlar.</summary>
+    private void ModulDugmeleriniBagla()
+    {
+        _btnAnaSayfa.ItemClick += (_, _) => ModulGoster<GirisModulu>();
+        _btnYenile.ItemClick += (_, _) => AktifModuluYenile();
+
+        // Henüz hazırlanmamış ekranların düğmeleri pasif kalır.
+        foreach (var dugme in new[] { _btnMasaPlani, _btnSiparisler, _btnMenu, _btnMasalar, _btnPersonel, _btnRaporlar, _btnAsistan })
+            dugme.Enabled = false;
+    }
+
+    /// <summary>
+    /// T türündeki modülü içerik alanında gösterir. Generic kısıt (new()) sayesinde modül
+    /// gerektiğinde burada oluşturulabilir; ilk açılışta yaratılır, sonra saklanan nesne kullanılır.
+    /// </summary>
+    private void ModulGoster<T>() where T : ModulTemel, new()
+    {
+        Mesaj.Dene(() =>
+        {
+            if (!_moduller.TryGetValue(typeof(T), out var modul))
+            {
+                modul = new T();
+                _moduller[typeof(T)] = modul;
+                _icerikPaneli.Controls.Add(modul);
+            }
+
+            modul.Yenile();
+            modul.BringToFront();
+            _aktifModul = modul;
+            Text = $"Restoran Otomasyonu - {modul.Baslik}";
+            DurumYaz($"{modul.Baslik} gösteriliyor.");
+        });
+    }
+
+    /// <summary>Açık modülün verilerini veritabanından yeniden yükler.</summary>
+    private void AktifModuluYenile()
+    {
+        if (_aktifModul is null)
+            return;
+        if (Mesaj.Dene(_aktifModul.Yenile))
+            DurumYaz($"{_aktifModul.Baslik} yenilendi ({DateTime.Now:HH:mm:ss}).");
     }
 
     /// <summary>Ribbon sayfalarını, gruplarını ve düğmelerini oluşturur.</summary>
