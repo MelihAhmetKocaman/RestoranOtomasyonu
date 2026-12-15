@@ -20,6 +20,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="DevExpress.Images" Version="26.1.7" />
+    <PackageReference Include="DevExpress.Win.Grid" Version="26.1.7" />
+    <PackageReference Include="DevExpress.Win.Navigation" Version="26.1.7" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>

@@ -1,16 +1,20 @@
+using DevExpress.LookAndFeel;
+using DevExpress.XtraEditors;
+
 namespace RestoranOtomasyonu.WinUI;
 
 static class Program
 {
     /// <summary>
-    ///  The main entry point for the application.
+    /// Uygulamanın giriş noktası: DevExpress tema ve yazı tipi ayarlarını yapar, ana formu açar.
     /// </summary>
     [STAThread]
     static void Main()
     {
-        // To customize application configuration such as set high DPI settings or default font,
-        // see https://aka.ms/applicationconfiguration.
         ApplicationConfiguration.Initialize();
-        Application.Run(new Form1());
-    }    
+        WindowsFormsSettings.DefaultFont = new Font("Segoe UI", 9.75f);
+        UserLookAndFeel.Default.SetSkinStyle(SkinStyle.WXI);
+
+        Application.Run(new AnaForm());
+    }
 }
