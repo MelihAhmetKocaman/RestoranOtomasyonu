@@ -16,7 +16,7 @@ public class KategoriFormu : DuzenlemeFormuTemel<Kategori>
     /// <summary>Pencereyi oluşturur.</summary>
     /// <param name="kategori">Düzenlenecek kategori; yeni kayıt için null.</param>
     /// <param name="onerilenSiraNo">Yeni kategoride sıra numarası alanına yazılacak değer.</param>
-    public KategoriFormu(Kategori? kategori, int onerilenSiraNo = 0) : base(kategori, "Kategori", 260)
+    public KategoriFormu(Kategori? kategori, int onerilenSiraNo = 0) : base(kategori, "Kategori")
     {
         _ad.Properties.MaxLength = 50;
         _ad.Properties.NullValuePrompt = "Ör. Tatlılar";

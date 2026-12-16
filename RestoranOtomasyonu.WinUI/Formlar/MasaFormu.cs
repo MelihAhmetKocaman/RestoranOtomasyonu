@@ -21,7 +21,7 @@ public class MasaFormu : DuzenlemeFormuTemel<Masa>
     /// <param name="masa">Düzenlenecek masa; yeni kayıt için null.</param>
     /// <param name="onerilenNo">Yeni masada numara alanına yazılacak değer.</param>
     /// <param name="bolumler">Açılır listede önerilecek mevcut bölümler.</param>
-    public MasaFormu(Masa? masa, int onerilenNo = 1, IEnumerable<string>? bolumler = null) : base(masa, "Masa", 250)
+    public MasaFormu(Masa? masa, int onerilenNo = 1, IEnumerable<string>? bolumler = null) : base(masa, "Masa")
     {
         _masaNo.Properties.IsFloatValue = false;
         _masaNo.Value = onerilenNo;

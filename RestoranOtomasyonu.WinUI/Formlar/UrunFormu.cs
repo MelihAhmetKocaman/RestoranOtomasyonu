@@ -19,7 +19,7 @@ public class UrunFormu : DuzenlemeFormuTemel<Urun>
     /// <summary>Pencereyi oluşturur.</summary>
     /// <param name="urun">Düzenlenecek ürün; yeni kayıt için null.</param>
     /// <param name="varsayilanKategoriId">Yeni üründe önceden seçilecek kategori.</param>
-    public UrunFormu(Urun? urun, int? varsayilanKategoriId = null) : base(urun, "Ürün", 300)
+    public UrunFormu(Urun? urun, int? varsayilanKategoriId = null) : base(urun, "Ürün")
     {
         // Yalnızca aktif kategoriler seçilebilir; düzenlenen ürünün kategorisi pasifse o da listede kalır.
         var kategoriler = _menuServisi.KategorileriListele()

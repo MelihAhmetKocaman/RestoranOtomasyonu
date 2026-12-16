@@ -22,13 +22,20 @@ public abstract class DuzenlemeFormuTemel<T> : XtraForm where T : VarlikTemel
     private readonly List<(Control Alan, string Mesaj)> _hatalar = new();
     private readonly SimpleButton _btnKaydet = new() { Text = "Kaydet", Width = 110 };
     private readonly SimpleButton _btnIptal = new() { Text = "Vazgeç", Width = 110 };
+    private readonly FlowLayoutPanel _dugmeler = new()
+    {
+        Dock = DockStyle.Bottom,
+        Height = 52,
+        FlowDirection = FlowDirection.RightToLeft,
+        Padding = new Padding(8, 10, 8, 8),
+        BackColor = Color.Transparent
+    };
     private bool _hazirlandi;
 
     /// <summary>Pencereyi oluşturur.</summary>
     /// <param name="kayit">Düzenlenecek kayıt; null ise yeni kayıt açılır.</param>
     /// <param name="kayitTuru">Pencere başlığında görünen kayıt türü (ör. "Kategori").</param>
-    /// <param name="yukseklik">Pencerenin iç yüksekliği (alan sayısına göre).</param>
-    protected DuzenlemeFormuTemel(T? kayit, string kayitTuru, int yukseklik = 300)
+    protected DuzenlemeFormuTemel(T? kayit, string kayitTuru)
     {
         Kayit = kayit;
         Text = kayit is null ? $"Yeni {kayitTuru.ToLower()}" : $"{kayitTuru} düzenle - {kayit.GorunenAd}";
@@ -37,7 +44,7 @@ public abstract class DuzenlemeFormuTemel<T> : XtraForm where T : VarlikTemel
         MaximizeBox = false;
         MinimizeBox = false;
         ShowInTaskbar = false;
-        ClientSize = new Size(500, yukseklik);
+        ClientSize = new Size(520, 200); // Yükseklik, alanlar eklendikten sonra OnLoad'da ayarlanır.
 
         _hataSaglayici = new HataSaglayici(this);
 
@@ -50,19 +57,11 @@ public abstract class DuzenlemeFormuTemel<T> : XtraForm where T : VarlikTemel
         AcceptButton = _btnKaydet;
         CancelButton = _btnIptal;
 
-        var dugmeler = new FlowLayoutPanel
-        {
-            Dock = DockStyle.Bottom,
-            Height = 48,
-            FlowDirection = FlowDirection.RightToLeft,
-            Padding = new Padding(8),
-            BackColor = Color.Transparent
-        };
-        dugmeler.Controls.Add(_btnIptal);
-        dugmeler.Controls.Add(_btnKaydet);
+        _dugmeler.Controls.Add(_btnIptal);
+        _dugmeler.Controls.Add(_btnKaydet);
 
         Controls.Add(_yerlesim);
-        Controls.Add(dugmeler);
+        Controls.Add(_dugmeler);
     }
 
     /// <summary>
@@ -100,6 +99,10 @@ public abstract class DuzenlemeFormuTemel<T> : XtraForm where T : VarlikTemel
             AlanlariOlustur();
             _yerlesim.Root.AddItem(new EmptySpaceItem());
             _yerlesim.EndUpdate();
+
+            // Pencere, eklenen alanların hepsi kaydırma çubuğu olmadan görünecek yükseklikte açılır.
+            var gerekenYukseklik = _yerlesim.Root.MinSize.Height + _dugmeler.Height + 12;
+            ClientSize = new Size(ClientSize.Width, Math.Max(ClientSize.Height, gerekenYukseklik));
             if (Kayit is not null)
                 Doldur(Kayit);
         }
@@ -115,7 +118,7 @@ public abstract class DuzenlemeFormuTemel<T> : XtraForm where T : VarlikTemel
     {
         var oge = _yerlesim.Root.AddItem(zorunlu ? etiket + " *" : etiket, kontrol);
         oge.TextAlignMode = TextAlignModeItem.CustomSize;
-        oge.TextSize = new Size(110, 0);
+        oge.TextSize = new Size(130, 0);
         if (yukseklik > 0)
         {
             oge.SizeConstraintsType = SizeConstraintsType.Custom;

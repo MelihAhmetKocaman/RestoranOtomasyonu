@@ -45,7 +45,7 @@ public class MasaModulu : TanimModulTemel<MasaModulu.MasaSatiri>
         };
 
         _btnRezervasyon = Dugme("Rezerve et", Ikonlar.Rezervasyon, RezervasyonTiklandi);
-        _btnRezervasyon.Width = 160;
+        _btnRezervasyon.Width = 190;
         DugmeleriGuncelle();
     }
 

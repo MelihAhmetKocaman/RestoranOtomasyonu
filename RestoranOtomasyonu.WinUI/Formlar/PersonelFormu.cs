@@ -18,7 +18,7 @@ public class PersonelFormu : DuzenlemeFormuTemel<Personel>
 
     /// <summary>Pencereyi oluşturur.</summary>
     /// <param name="personel">Düzenlenecek personel; yeni kayıt için null.</param>
-    public PersonelFormu(Personel? personel) : base(personel, "Personel", 260)
+    public PersonelFormu(Personel? personel) : base(personel, "Personel")
     {
         _ad.Properties.MaxLength = 50;
         _soyad.Properties.MaxLength = 50;
