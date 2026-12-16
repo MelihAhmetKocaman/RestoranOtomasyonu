@@ -1,87 +1,91 @@
 using DevExpress.Utils;
-using DevExpress.XtraEditors;
 using DevExpress.XtraGrid;
-using DevExpress.XtraGrid.Columns;
-using DevExpress.XtraGrid.Views.Grid;
 using RestoranOtomasyonu.Business.Servisler;
+using RestoranOtomasyonu.WinUI.Formlar;
 
 namespace RestoranOtomasyonu.WinUI.Moduller;
 
 /// <summary>
-/// Menüdeki ürünleri kategoriye göre gruplanmış bir DevExpress GridControl'de listeler.
-/// Üstteki arama kutusuyla ürün adında ve açıklamasında anlık arama yapılır.
+/// Menüdeki ürünleri kategoriye göre gruplanmış bir DevExpress GridControl'de listeler ve
+/// ürün ekleme, düzenleme, silme, satıştan kaldırma işlemlerini sunar. Siparişlerde geçmiş
+/// ürün silinmez, pasif yapılır; böylece geçmiş siparişler ve raporlar bozulmaz.
 /// </summary>
-public class MenuModulu : ModulTemel
+public class MenuModulu : TanimModulTemel<MenuModulu.UrunSatiri>
 {
     private readonly MenuServisi _menuServisi = new();
-    private readonly GridControl _grid = new() { Dock = DockStyle.Fill };
-    private readonly GridView _gorunum;
 
-    /// <summary>Grid'de gösterilen satır: ürünün yalnızca ekranda gereken alanları.</summary>
-    private sealed record UrunSatiri(int Id, string Kategori, string Ad, string? Aciklama, decimal Fiyat, bool Satista);
+    /// <summary>Grid satırı: ürünün ekranda gereken alanları.</summary>
+    /// <param name="KategoriId">Yeni ürün eklenirken önerilecek kategori için tutulur.</param>
+    /// <param name="KategoriSira">Grupların menü sırasıyla dizilmesi için kategorinin sıra numarası.</param>
+    /// <param name="Kategori">Gruplama başlığı; kategori pasifse belirtilir.</param>
+    /// <param name="Satista">Ürün ve kategorisi aktifse true (siparişe eklenebilir).</param>
+    public sealed record UrunSatiri(int Id, string Ad, bool AktifMi, int KategoriId, int KategoriSira, string Kategori,
+        string? Aciklama, decimal Fiyat, bool Satista) : ListeSatiri(Id, Ad, AktifMi);
 
-    /// <summary>Başlığı ve ürün tablosunu oluşturur.</summary>
-    public MenuModulu()
+    /// <summary>Sütunları oluşturur.</summary>
+    public MenuModulu() : base("Ürün ara...")
     {
-        _gorunum = new GridView(_grid);
-        _grid.MainView = _gorunum;
-        _grid.ViewCollection.Add(_gorunum);
-        GorunumuAyarla();
-
-        var baslik = new LabelControl
+        var kategori = Sutun("Kategori", "Kategori");
+        kategori.GroupIndex = 0;
+        // Gruplar alfabetik değil, kategorilerin menü sırasına göre dizilir.
+        kategori.SortMode = ColumnSortMode.Custom;
+        Gorunum.CustomColumnSort += (_, e) =>
         {
-            Text = "Menü",
-            Dock = DockStyle.Top,
-            AutoSizeMode = LabelAutoSizeMode.Vertical,
-            Padding = new Padding(4, 0, 0, 12)
+            if (e.Column != kategori)
+                return;
+            var sira1 = (int)Gorunum.GetListSourceRowCellValue(e.ListSourceRowIndex1, "KategoriSira");
+            var sira2 = (int)Gorunum.GetListSourceRowCellValue(e.ListSourceRowIndex2, "KategoriSira");
+            e.Result = sira1 != sira2 ? sira1.CompareTo(sira2) : Comparer<object>.Default.Compare(e.Value1, e.Value2);
+            e.Handled = true;
         };
-        baslik.Appearance.Font = new Font("Segoe UI Semibold", 20f);
 
-        Controls.Add(_grid);
-        Controls.Add(baslik);
+        Sutun("Ad", "Ürün", 220);
+        Sutun("Aciklama", "Açıklama", 340);
+        var fiyat = Sutun("Fiyat", "Fiyat (₺)", 100);
+        fiyat.DisplayFormat.FormatType = FormatType.Numeric;
+        fiyat.DisplayFormat.FormatString = "N2";
+        Sutun("Satista", "Satışta", 70);
     }
 
     /// <inheritdoc />
     public override string Baslik => "Menü";
 
     /// <inheritdoc />
-    public override void Yenile()
+    protected override string KayitTuru => "Ürün";
+
+    /// <inheritdoc />
+    protected override string KullanimNedeni => "geçmiş siparişlerde yer aldığı";
+
+    /// <inheritdoc />
+    protected override string SilmeNotu => "Siparişlerde geçmiş ürün silinmez, satıştan kaldırılır (pasif yapılır).";
+
+    /// <inheritdoc />
+    protected override IEnumerable<UrunSatiri> SatirlariGetir() =>
+        _menuServisi.UrunleriListele()
+            .Select(u => new UrunSatiri(
+                u.Id, u.Ad, u.AktifMi, u.KategoriId, u.Kategori?.SiraNo ?? 0,
+                u.Kategori is null ? "-" : u.Kategori.AktifMi ? u.Kategori.Ad : u.Kategori.Ad + " (pasif kategori)",
+                u.Aciklama, u.Fiyat,
+                u.AktifMi && u.Kategori?.AktifMi != false));
+
+    /// <inheritdoc />
+    protected override int? YeniKayitAc()
     {
-        _grid.DataSource = _menuServisi.UrunleriListele()
-            .Select(u => new UrunSatiri(u.Id, u.Kategori?.Ad ?? "-", u.Ad, u.Aciklama, u.Fiyat, u.AktifMi && u.Kategori?.AktifMi != false))
-            .ToList();
-        _gorunum.ExpandAllGroups();
+        // Seçili ürünün kategorisi yeni ürün için önerilir.
+        using var form = new UrunFormu(null, SeciliSatir?.KategoriId);
+        return form.ShowDialog(FindForm()) == DialogResult.OK ? form.Kayit?.Id : null;
     }
 
-    /// <summary>Grid sütunlarını ve davranışını ayarlar (salt okunur, kategoriye göre gruplu).</summary>
-    private void GorunumuAyarla()
+    /// <inheritdoc />
+    protected override bool KayitDuzenle(int id)
     {
-        _gorunum.OptionsBehavior.Editable = false;
-        _gorunum.OptionsView.ShowGroupPanel = false;
-        _gorunum.OptionsView.ShowIndicator = false;
-        _gorunum.OptionsView.ShowAutoFilterRow = false;
-        _gorunum.OptionsFind.AlwaysVisible = true;
-        _gorunum.OptionsFind.FindNullPrompt = "Ürün ara...";
-        _gorunum.OptionsFind.FindMode = FindMode.Always;
-        _gorunum.OptionsFind.ShowFindButton = false;
-        _gorunum.OptionsFind.ShowClearButton = false;
-        _gorunum.OptionsFind.ShowCloseButton = false;
-        _gorunum.OptionsSelection.EnableAppearanceFocusedCell = false;
-
-        var kategori = Sutun("Kategori", "Kategori");
-        kategori.GroupIndex = 0;
-
-        Sutun("Ad", "Ürün").Width = 220;
-        Sutun("Aciklama", "Açıklama").Width = 320;
-
-        var fiyat = Sutun("Fiyat", "Fiyat (₺)");
-        fiyat.DisplayFormat.FormatType = FormatType.Numeric;
-        fiyat.DisplayFormat.FormatString = "N2";
-        fiyat.Width = 100;
-
-        Sutun("Satista", "Satışta").Width = 70;
+        using var form = new UrunFormu(_menuServisi.UrunGetir(id));
+        return form.ShowDialog(FindForm()) == DialogResult.OK;
     }
 
-    /// <summary>Görünür bir sütun ekler.</summary>
-    private GridColumn Sutun(string alan, string baslik) => _gorunum.Columns.AddVisible(alan, baslik);
+    /// <inheritdoc />
+    protected override SilmeSonucu KayitSil(int id) => _menuServisi.UrunSil(id);
+
+    /// <inheritdoc />
+    protected override void KayitAktiflikAyarla(int id, bool aktif) => _menuServisi.UrunAktiflikAyarla(id, aktif);
 }
