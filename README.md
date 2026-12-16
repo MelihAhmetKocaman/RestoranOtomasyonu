@@ -16,6 +16,30 @@ Google Gemini destekli doğal dille sipariş girişi.
 - **Raporlar:** günlük ciro ve en çok satan ürünler.
 - **Yapay zekâ:** "masa 3'e 2 adana 1 ayran" gibi doğal dille sipariş girişi ve gün sonu satış özeti (Google Gemini).
 - **Girdi doğrulama:** tüm varlık property'leri hatalı değeri reddeder ve anlaşılır Türkçe mesaj verir.
+  Düzenleme pencerelerinde hatalı alan `DXErrorProvider` ile işaretlenir, tüm hatalar tek mesajda listelenir.
+
+## Ekranlar
+
+| Ekran | Ne yapılır |
+|---|---|
+| Ana Sayfa | Boş/dolu/rezerve masa sayısı, açık siparişler ve tutarı, satıştaki ürün sayısı |
+| Kategoriler | Kategori ekleme, düzenleme, menü sırası; içinde ürün olan kategori silinmez, pasif yapılır |
+| Menü | Kategoriye göre gruplu ürün listesi, arama; ürün ekleme, düzenleme, satıştan kaldırma |
+| Masalar | Masa numarası, kapasite, bölüm; renkli durum sütunu ve rezervasyon |
+| Personel | Ad, soyad, telefon, görev (garson, kasiyer, yönetici); son aktif yönetici korunur |
+
+Tüm tanım ekranlarında: üstte **Yeni / Düzenle / Sil / Pasif yap** düğmeleri, anlık arama kutusu,
+"Pasif kayıtları göster" seçeneği; satıra çift tıklama veya Enter ile düzenleme, Delete ile silme.
+Pasif kayıtlar gri görünür. Silme her zaman onay sorusuyla yapılır.
+
+### Arayüzde kullanılan OOP yapıları
+
+- `ModulTemel` (soyut): ana formun her ekranı aynı `Yenile()` çağrısıyla yeniler (çok biçimlilik).
+- `TanimModulTemel<TSatir>` (soyut, generic): araç çubuğu, arama, onay ve hata yönetimi bir kez yazılır;
+  her ekran yalnızca hangi servisi çağıracağını söyler. Grid satırları `ListeSatiri` kaydından türetilir.
+- `DuzenlemeFormuTemel<T>` (soyut, generic, `where T : VarlikTemel`): LayoutControl düzeni, Kaydet/Vazgeç ve
+  doğrulama akışı ortaktır (şablon metot); alt sınıflar `AlanlariOlustur`, `Doldur`, `FormdanOku`,
+  `ServiseKaydet` metotlarını uygular.
 
 ## Kullanılan teknolojiler
 
@@ -49,8 +73,10 @@ RestoranOtomasyonu.sln
 │   └── Servisler/                  ServisTemel (soyut), Menu, Masa, Personel, Siparis, Veritabani servisleri
 └── RestoranOtomasyonu.WinUI        DevExpress arayüzü (giriş noktası)
     ├── AnaForm.cs                  Ribbon menülü ana pencere, modüller arası geçiş
-    ├── Moduller/                   ModulTemel (soyut) ve ekranlar
-    └── Yardimcilar/                Mesaj kutuları, ikonlar
+    ├── Moduller/                   ModulTemel (soyut), TanimModulTemel<T> (soyut, generic) ve ekranlar:
+    │                               Giriş, Kategori, Menü, Masa, Personel
+    ├── Formlar/                    DuzenlemeFormuTemel<T> (soyut, generic) ve ekleme/düzenleme pencereleri
+    └── Yardimcilar/                Mesaj kutuları, ikonlar, Türkçe enum metinleri
 ```
 
 ### Katmanlar arası akış ve hata yönetimi
