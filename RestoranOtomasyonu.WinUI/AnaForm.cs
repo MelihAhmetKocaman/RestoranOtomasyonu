@@ -22,6 +22,7 @@ public class AnaForm : RibbonForm
     private BarButtonItem _btnAnaSayfa = null!;
     private BarButtonItem _btnMasaPlani = null!;
     private BarButtonItem _btnSiparisler = null!;
+    private BarButtonItem _btnKategoriler = null!;
     private BarButtonItem _btnMenu = null!;
     private BarButtonItem _btnMasalar = null!;
     private BarButtonItem _btnPersonel = null!;
@@ -64,6 +65,7 @@ public class AnaForm : RibbonForm
     {
         _btnAnaSayfa.ItemClick += (_, _) => ModulGoster<GirisModulu>();
         _btnYenile.ItemClick += (_, _) => AktifModuluYenile();
+        _btnKategoriler.ItemClick += (_, _) => ModulGoster<KategoriModulu>();
         _btnMenu.ItemClick += (_, _) => ModulGoster<MenuModulu>();
 
         // Henüz hazırlanmamış ekranların düğmeleri pasif kalır.
@@ -122,6 +124,7 @@ public class AnaForm : RibbonForm
         _btnSiparisler = Dugme(satis, "Açık Siparişler", Ikonlar.Siparis);
 
         var tanimlar = Grup(restoranSayfasi, "Tanımlar");
+        _btnKategoriler = Dugme(tanimlar, "Kategoriler", Ikonlar.Kategori);
         _btnMenu = Dugme(tanimlar, "Menü", Ikonlar.Menu);
         _btnMasalar = Dugme(tanimlar, "Masalar", Ikonlar.Masa);
         _btnPersonel = Dugme(tanimlar, "Personel", Ikonlar.Personel);
