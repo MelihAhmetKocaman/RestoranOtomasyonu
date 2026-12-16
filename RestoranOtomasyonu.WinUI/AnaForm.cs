@@ -67,9 +67,10 @@ public class AnaForm : RibbonForm
         _btnYenile.ItemClick += (_, _) => AktifModuluYenile();
         _btnKategoriler.ItemClick += (_, _) => ModulGoster<KategoriModulu>();
         _btnMenu.ItemClick += (_, _) => ModulGoster<MenuModulu>();
+        _btnMasalar.ItemClick += (_, _) => ModulGoster<MasaModulu>();
 
         // Henüz hazırlanmamış ekranların düğmeleri pasif kalır.
-        foreach (var dugme in new[] { _btnMasaPlani, _btnSiparisler, _btnMasalar, _btnPersonel, _btnRaporlar, _btnAsistan })
+        foreach (var dugme in new[] { _btnMasaPlani, _btnSiparisler, _btnPersonel, _btnRaporlar, _btnAsistan })
             dugme.Enabled = false;
     }
 
