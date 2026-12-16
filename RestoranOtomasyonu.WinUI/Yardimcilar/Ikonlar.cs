@@ -22,6 +22,14 @@ internal static class Ikonlar
     public const string Asistan = "svgimages/icon builder/business_idea.svg";
     public const string Yenile = "svgimages/icon builder/actions_refresh.svg";
     public const string Cikis = "svgimages/xaf/action_exit.svg";
+    public const string Ekle = "svgimages/icon builder/actions_add.svg";
+    public const string Duzenle = "svgimages/icon builder/actions_edit.svg";
+    public const string Sil = "svgimages/icon builder/actions_trash.svg";
+    public const string Kaydet = "svgimages/save/save.svg";
+    public const string Iptal = "svgimages/icon builder/actions_deletecircled.svg";
+    public const string AktifYap = "svgimages/icon builder/actions_checkcircled.svg";
+    public const string PasifYap = "svgimages/icon builder/actions_remove.svg";
+    public const string Rezervasyon = "svgimages/icon builder/actions_calendar.svg";
 
     /// <summary>Verilen yoldaki SVG ikonu döndürür; bulunamazsa null (düğme ikonsuz görünür).</summary>
     public static SvgImage? Getir(string yol)
