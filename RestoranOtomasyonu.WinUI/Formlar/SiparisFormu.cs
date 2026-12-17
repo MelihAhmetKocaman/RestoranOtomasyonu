@@ -506,12 +506,12 @@ public partial class SiparisFormu : XtraForm
         _btnMasaDegistir.ImageOptions.SvgImage = Ikonlar.Getir(Ikonlar.MasaPlani);
         panel.Controls.Add(_btnKapat);
         panel.Controls.SetChildIndex(_btnKapat, 0);
-        _altBolum = panel;
+        HesapDugmesiniEkle(panel);
         return panel;
     }
 
-    /// <summary>Alt bölüm paneli; hesap düğmeleri buraya eklenir.</summary>
-    private FlowLayoutPanel _altBolum = null!;
+    /// <summary>Hesap kapatma düğmesini alt bölüme ekler (SiparisFormu.Hesap.cs).</summary>
+    partial void HesapDugmesiniEkle(FlowLayoutPanel panel);
 
     /// <summary>İki listenin ortak görünüm ayarları: salt okunur, gösterge sütunu yok.</summary>
     private static void GorunumuAyarla(GridView gorunum)
