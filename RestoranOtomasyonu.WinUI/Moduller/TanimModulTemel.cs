@@ -164,9 +164,6 @@ public abstract class TanimModulTemel<TSatir> : ModulTemel where TSatir : ListeS
         return dugme;
     }
 
-    /// <summary>Durum çubuğuna mesaj yazar.</summary>
-    protected void DurumYaz(string mesaj) => (FindForm() as AnaForm)?.DurumYaz(mesaj);
-
     /// <summary>Seçili satıra göre düğmelerin etkinliğini ve metnini günceller.</summary>
     protected virtual void DugmeleriGuncelle()
     {

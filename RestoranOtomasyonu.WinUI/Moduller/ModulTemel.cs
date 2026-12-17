@@ -21,4 +21,7 @@ public abstract class ModulTemel : XtraUserControl
 
     /// <summary>Modülün verilerini veritabanından yeniden yükler.</summary>
     public abstract void Yenile();
+
+    /// <summary>Ana formun durum çubuğuna mesaj yazar.</summary>
+    protected void DurumYaz(string mesaj) => (FindForm() as AnaForm)?.DurumYaz(mesaj);
 }
