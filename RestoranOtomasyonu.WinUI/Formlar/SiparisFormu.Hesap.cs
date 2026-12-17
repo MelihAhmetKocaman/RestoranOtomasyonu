@@ -57,12 +57,15 @@ public partial class SiparisFormu
         Goster(_siparisServisi.Getir(_siparis.Id));
     }
 
-    /// <summary>Hesap kapandıktan sonra kullanıcıyı bilgilendirir.</summary>
-    private static void HesapKapandi(Siparis siparis, Odeme? sonOdeme)
+    /// <summary>Hesap kapandıktan sonra para üstünü söyler ve fiş penceresini açar.</summary>
+    private void HesapKapandi(Siparis siparis, Odeme? sonOdeme)
     {
         var paraUstu = sonOdeme is NakitOdeme { ParaUstu: > 0 } nakit
             ? $"{Environment.NewLine}Para üstü: {nakit.ParaUstu:N2} ₺"
             : string.Empty;
         Mesaj.Bilgi($"{siparis.Masa?.GorunenAd} hesabı kapandı: {siparis.GenelToplam:N2} ₺{paraUstu}", "Hesap kapandı");
+
+        using var fis = new FisFormu(siparis);
+        fis.ShowDialog(this);
     }
 }

@@ -65,8 +65,16 @@ public partial class SiparisServisi
             $"Garson: {siparis.Personel?.AdSoyad}",
             new string('-', 40)
         };
-        foreach (var kalem in siparis.Kalemler)
-            satirlar.Add($"{kalem.Adet,2} x {kalem.Urun?.Ad,-22} {kalem.Tutar,10:N2}");
+        if (!string.IsNullOrWhiteSpace(siparis.Not))
+            satirlar.Insert(satirlar.Count - 1, $"Not: {siparis.Not}");
+        foreach (var kalem in siparis.Kalemler.OrderBy(k => k.Id))
+        {
+            satirlar.Add($"{kalem.Adet,2} x {Kisalt(kalem.Urun?.Ad, 22),-22} {kalem.Tutar,10:N2}");
+            if (kalem.Adet > 1)
+                satirlar.Add($"     ({kalem.BirimFiyat:N2} TL x {kalem.Adet})");
+            if (kalem.Not is not null)
+                satirlar.Add($"     * {kalem.Not}");
+        }
         satirlar.Add(new string('-', 40));
         satirlar.Add($"{"Ara toplam",-27} {siparis.AraToplam,10:N2}");
         if (siparis.IndirimOrani > 0)
@@ -78,4 +86,8 @@ public partial class SiparisServisi
         satirlar.Add("Afiyet olsun!");
         return string.Join(Environment.NewLine, satirlar);
     }
+
+    /// <summary>Uzun ürün adını fiş sütununa sığacak şekilde kısaltır.</summary>
+    private static string Kisalt(string? metin, int uzunluk) =>
+        metin is null ? string.Empty : metin.Length <= uzunluk ? metin : metin[..(uzunluk - 1)] + ".";
 }
