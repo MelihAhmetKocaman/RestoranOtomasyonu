@@ -27,6 +27,14 @@ Google Gemini destekli doğal dille sipariş girişi.
 | Menü | Kategoriye göre gruplu ürün listesi, arama; ürün ekleme, düzenleme, satıştan kaldırma |
 | Masalar | Masa numarası, kapasite, bölüm; renkli durum sütunu ve rezervasyon |
 | Personel | Ad, soyad, telefon, görev (garson, kasiyer, yönetici); son aktif yönetici korunur |
+| Masa Planı | Bölümlere (Salon, Bahçe, Teras) göre gruplanmış renkli masa kutucukları (DevExpress TileControl): boş yeşil, dolu kırmızı, rezerve sarı. Dolu masada hesap tutarı, garson ve kaç dakikadır açık olduğu yazar. Masaya tıklanınca sipariş ekranı açılır |
+| Sipariş ekranı | Solda kategoriye göre gruplu, aranabilir menü; sağda adisyon. Adet ve mutfak notuyla ürün ekleme, +1/−1, not yazma, çıkarma, garson ve sipariş notu, masa değiştirme, iptal. Boş masada ilk ürün eklenince sipariş açılır |
+| Hesap kapatma | Yüzde indirim, nakit ya da kart (son 4 hane, taksit), yazarken güncellenen para üstü, parçalı ödeme (ör. yarısı nakit yarısı kart) |
+| Fiş | Kalem notları ve birim fiyatlarıyla fiş; `.txt` veya PDF olarak kaydetme (Belgeler\RestoranOtomasyonu\Fisler) |
+| Açık Siparişler | Tüm açık hesaplar: masa, garson, açılış saati, süre, tutar, ödenen, kalan ve alt toplamlar; 90 dakikayı geçen siparişler kırmızı. Buradan sipariş açma, hesap kapatma ve iptal |
+
+Sipariş ekranında kısayollar: **F2** ürün arama, **Enter** veya çift tık ürünü ekler, adisyonda **+ / −** adet,
+**Delete** kalemi çıkarır, **F9** hesap penceresini açar.
 
 Tüm tanım ekranlarında: üstte **Yeni / Düzenle / Sil / Pasif yap** düğmeleri, anlık arama kutusu,
 "Pasif kayıtları göster" seçeneği; satıra çift tıklama veya Enter ile düzenleme, Delete ile silme.
@@ -40,6 +48,10 @@ Pasif kayıtlar gri görünür. Silme her zaman onay sorusuyla yapılır.
 - `DuzenlemeFormuTemel<T>` (soyut, generic, `where T : VarlikTemel`): LayoutControl düzeni, Kaydet/Vazgeç ve
   doğrulama akışı ortaktır (şablon metot); alt sınıflar `AlanlariOlustur`, `Doldur`, `FormdanOku`,
   `ServiseKaydet` metotlarını uygular.
+- `SiparisFormu` **partial** sınıftır: hesap bölümü ayrı dosyadadır (`SiparisFormu.Hesap.cs`) ve ana dosyaya
+  partial metotlarla bağlanır.
+- Hesap penceresi nakit ve kart ödemesini soyut `Odeme` tipiyle aynı servis metoduna gönderir; fişteki ödeme
+  satırını her alt sınıf kendi `FisSatiri()` metoduyla yazar (çok biçimlilik).
 
 ## Kullanılan teknolojiler
 
@@ -74,9 +86,10 @@ RestoranOtomasyonu.sln
 └── RestoranOtomasyonu.WinUI        DevExpress arayüzü (giriş noktası)
     ├── AnaForm.cs                  Ribbon menülü ana pencere, modüller arası geçiş
     ├── Moduller/                   ModulTemel (soyut), TanimModulTemel<T> (soyut, generic) ve ekranlar:
-    │                               Giriş, Kategori, Menü, Masa, Personel
-    ├── Formlar/                    DuzenlemeFormuTemel<T> (soyut, generic) ve ekleme/düzenleme pencereleri
-    └── Yardimcilar/                Mesaj kutuları, ikonlar, Türkçe enum metinleri
+    │                               Giriş, Masa Planı, Açık Siparişler, Kategori, Menü, Masa, Personel
+    ├── Formlar/                    DuzenlemeFormuTemel<T> (soyut, generic), ekleme/düzenleme pencereleri,
+    │                               Sipariş, Hesap ve Fiş pencereleri
+    └── Yardimcilar/                Mesaj kutuları, ikonlar, Türkçe enum metinleri, fiş çıktısı (.txt/PDF)
 ```
 
 ### Katmanlar arası akış ve hata yönetimi
@@ -96,6 +109,9 @@ RestoranOtomasyonu.sln
 - Pasif ürün veya pasif kategorideki ürün siparişe eklenemez.
 - Boş sipariş kapatılamaz; ödeme kalan tutarı aşamaz; nakit ödemede alınan para tutardan az olamaz.
 - Ödeme alınmış sipariş iptal edilemez; tamamı ödenen sipariş kapanır ve masa boşalır.
+- Kısmen ödenmiş hesapta adet azaltma ya da indirim, hesabı alınan ödemelerin altına düşüremez.
+- Sipariş yalnızca boş ya da rezerve, aktif bir masaya taşınabilir; garson olarak yalnızca aktif personel atanabilir.
+- Hiç ürün eklenmeden kapatılan sipariş ekranındaki boş sipariş otomatik iptal edilir, masa dolu görünmez.
 - Sistemde en az bir aktif yönetici bulunmalıdır.
 
 ### Veritabanı tabloları ve ilişkiler
