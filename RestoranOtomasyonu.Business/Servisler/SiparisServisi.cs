@@ -117,6 +117,98 @@ public partial class SiparisServisi : ServisTemel
             return siparis;
         });
 
+    /// <summary>
+    /// Kalemin adedini doğrudan verilen değere ayarlar (sipariş ekranındaki adet kutusu için).
+    /// Yeni adet 0 ise kalem siparişten çıkarılır.
+    /// </summary>
+    /// <returns>Güncel sipariş.</returns>
+    public Siparis KalemAdediAyarla(int siparisId, int kalemId, int yeniAdet) =>
+        Calistir(baglam =>
+        {
+            if (yeniAdet < 0 || yeniAdet > SiparisKalemi.EnFazlaAdet)
+                throw new DogrulamaException($"Adet 0 ile {SiparisKalemi.EnFazlaAdet} arasında olmalıdır.");
+
+            var siparis = AcikSiparisiBul(baglam, siparisId);
+            var kalem = siparis.Kalemler.FirstOrDefault(k => k.Id == kalemId)
+                        ?? throw new KayitBulunamadiException("Sipariş kalemi", kalemId);
+
+            if (yeniAdet == 0)
+                siparis.KalemCikar(kalem, kalem.Adet);
+            else
+                kalem.Adet = yeniAdet;
+
+            if (siparis.OdenenTutar > siparis.GenelToplam)
+                throw new IsKuraliException("Bu değişiklikle hesap, alınan ödemelerin altına düşüyor.");
+            baglam.SaveChanges();
+            return siparis;
+        });
+
+    /// <summary>Kaleme mutfak notu yazar ya da notu siler (boş metin).</summary>
+    /// <returns>Güncel sipariş.</returns>
+    public Siparis KalemNotuDegistir(int siparisId, int kalemId, string? not) =>
+        Calistir(baglam =>
+        {
+            var siparis = AcikSiparisiBul(baglam, siparisId);
+            var kalem = siparis.Kalemler.FirstOrDefault(k => k.Id == kalemId)
+                        ?? throw new KayitBulunamadiException("Sipariş kalemi", kalemId);
+            kalem.Not = string.IsNullOrWhiteSpace(not) ? null : not.Trim();
+            baglam.SaveChanges();
+            return siparis;
+        });
+
+    /// <summary>Siparişle ilgilenen garsonu değiştirir. Yeni personel aktif olmalıdır.</summary>
+    /// <returns>Güncel sipariş.</returns>
+    public Siparis GarsonDegistir(int siparisId, int personelId) =>
+        Calistir(baglam =>
+        {
+            var siparis = AcikSiparisiBul(baglam, siparisId);
+            var personel = Bul(new EfDepo<Personel>(baglam), personelId, "Personel");
+            if (!personel.AktifMi)
+                throw new IsKuraliException($"{personel.AdSoyad} pasif personel; siparişe atanamaz.");
+
+            siparis.PersonelId = personel.Id;
+            siparis.Personel = personel;
+            baglam.SaveChanges();
+            return siparis;
+        });
+
+    /// <summary>Siparişin genel notunu günceller (boş metin notu siler).</summary>
+    /// <returns>Güncel sipariş.</returns>
+    public Siparis NotGuncelle(int siparisId, string? not) =>
+        Calistir(baglam =>
+        {
+            var siparis = AcikSiparisiBul(baglam, siparisId);
+            siparis.Not = string.IsNullOrWhiteSpace(not) ? null : not.Trim();
+            baglam.SaveChanges();
+            return siparis;
+        });
+
+    /// <summary>
+    /// Açık siparişi başka bir masaya taşır: eski masa boşalır, yeni masa dolu olur.
+    /// Yeni masa aktif olmalı ve üzerinde açık sipariş bulunmamalıdır.
+    /// </summary>
+    /// <returns>Güncel sipariş.</returns>
+    public Siparis MasaDegistir(int siparisId, int yeniMasaId) =>
+        Calistir(baglam =>
+        {
+            var siparis = AcikSiparisiBul(baglam, siparisId);
+            if (siparis.MasaId == yeniMasaId)
+                return siparis;
+
+            var yeniMasa = Bul(new EfDepo<Masa>(baglam), yeniMasaId, "Masa");
+            if (!yeniMasa.AktifMi)
+                throw new IsKuraliException($"Masa {yeniMasa.MasaNo} pasif; sipariş taşınamaz.");
+            if (yeniMasa.Durum == MasaDurumu.Dolu)
+                throw new IsKuraliException($"Masa {yeniMasa.MasaNo} dolu; sipariş taşınamaz.");
+
+            MasayiBosalt(siparis);
+            siparis.MasaId = yeniMasa.Id;
+            siparis.Masa = yeniMasa;
+            yeniMasa.Durum = MasaDurumu.Dolu;
+            baglam.SaveChanges();
+            return siparis;
+        });
+
     /// <summary>Hesaba yüzde indirim uygular (0-50).</summary>
     /// <returns>Güncel sipariş.</returns>
     public Siparis IndirimUygula(int siparisId, decimal oran) =>
