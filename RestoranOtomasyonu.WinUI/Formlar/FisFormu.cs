@@ -46,6 +46,7 @@ public class FisFormu : XtraForm
         Dugme(dugmeler, "PDF kaydet", Ikonlar.Rapor, () => Kaydet(pdf: true));
         Dugme(dugmeler, "TXT kaydet", Ikonlar.Kaydet, () => Kaydet(pdf: false));
         CancelButton = btnKapat;
+        Shown += (_, _) => btnKapat.Focus(); // Fiş metni seçili (mavi) açılmasın.
 
         var kenar = new Panel { Dock = DockStyle.Fill, Padding = new Padding(12, 12, 12, 0) };
         kenar.Controls.Add(fis);

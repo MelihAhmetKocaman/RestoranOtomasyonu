@@ -463,7 +463,7 @@ public partial class SiparisFormu : XtraForm
         var ozet = new TableLayoutPanel
         {
             Dock = DockStyle.Bottom,
-            Height = 150,
+            Height = 180,
             ColumnCount = 2,
             RowCount = 5,
             Padding = new Padding(8, 6, 12, 6),

@@ -28,6 +28,7 @@ public class HesapFormu : XtraForm
     private Siparis _siparis;
 
     private readonly LayoutControl _yerlesim = new() { Dock = DockStyle.Fill };
+    private readonly LabelControl _araToplam = new();
     private readonly LabelControl _genelToplam = new();
     private readonly LabelControl _odenen = new();
     private readonly LabelControl _kalan = new();
@@ -58,7 +59,7 @@ public class HesapFormu : XtraForm
         StartPosition = FormStartPosition.CenterParent;
         MaximizeBox = MinimizeBox = false;
         ShowInTaskbar = false;
-        ClientSize = new Size(520, 640);
+        ClientSize = new Size(600, 600); // Yükseklik OnLoad'da içeriğe göre ayarlanır.
         _hataSaglayici = new HataSaglayici(this);
 
         AlanlariAyarla();
@@ -88,6 +89,33 @@ public class HesapFormu : XtraForm
         Goster(siparis);
     }
 
+    /// <summary>
+    /// Hesap penceresini açar; hesap tamamen kapanırsa para üstünü söyler ve fişi gösterir.
+    /// Masa planı, sipariş ekranı ve açık siparişler ekranı bu tek akışı kullanır.
+    /// </summary>
+    /// <returns>Hesap kapandıysa true; parçalı ödemede ya da vazgeçilirse false.</returns>
+    public static bool HesabiKapat(IWin32Window sahip, int siparisId)
+    {
+        Siparis? kapanan;
+        Odeme? sonOdeme;
+        using (var form = new HesapFormu(new SiparisServisi().Getir(siparisId)))
+        {
+            if (form.ShowDialog(sahip) != DialogResult.OK || form.KapananSiparis is null)
+                return false;
+            kapanan = form.KapananSiparis;
+            sonOdeme = form.SonOdeme;
+        }
+
+        var paraUstu = sonOdeme is NakitOdeme { ParaUstu: > 0 } nakit
+            ? $"{Environment.NewLine}Para üstü: {nakit.ParaUstu:N2} ₺"
+            : string.Empty;
+        Mesaj.Bilgi($"{kapanan.Masa?.GorunenAd} hesabı kapandı: {kapanan.GenelToplam:N2} ₺{paraUstu}", "Hesap kapandı");
+
+        using var fis = new FisFormu(kapanan);
+        fis.ShowDialog(sahip);
+        return true;
+    }
+
     /// <summary>Hesap tamamen kapandıysa kapanan sipariş (fiş için); aksi hâlde null.</summary>
     public Siparis? KapananSiparis { get; private set; }
 
@@ -98,9 +126,10 @@ public class HesapFormu : XtraForm
     private void Goster(Siparis siparis)
     {
         _siparis = siparis;
-        _genelToplam.Text = siparis.IndirimOrani > 0
-            ? $"{siparis.GenelToplam:N2} ₺  (ara toplam {siparis.AraToplam:N2} ₺, %{siparis.IndirimOrani:0.##} indirim)"
-            : $"{siparis.GenelToplam:N2} ₺";
+        _araToplam.Text = siparis.IndirimOrani > 0
+            ? $"{siparis.AraToplam:N2} ₺  (%{siparis.IndirimOrani:0.##} indirim: -{siparis.IndirimTutari:N2} ₺)"
+            : $"{siparis.AraToplam:N2} ₺";
+        _genelToplam.Text = $"{siparis.GenelToplam:N2} ₺";
         _odenen.Text = $"{siparis.OdenenTutar:N2} ₺";
         _kalan.Text = $"{siparis.KalanTutar:N2} ₺";
         _indirimOrani.Value = siparis.IndirimOrani;
@@ -115,6 +144,18 @@ public class HesapFormu : XtraForm
         _tutar.Value = siparis.KalanTutar;
         _alinan.Value = siparis.KalanTutar;
         ParaUstunuHesapla();
+    }
+
+    /// <inheritdoc />
+    protected override void OnLoad(EventArgs e)
+    {
+        base.OnLoad(e);
+        // Pencere, tüm alanlar kaydırma çubuğu olmadan görünecek yükseklikte açılır.
+        var dugmeYuksekligi = ClientSize.Height - _yerlesim.Height;
+        var gereken = _yerlesim.Root.MinSize.Height + dugmeYuksekligi + 4;
+        var ekran = Screen.FromControl(this).WorkingArea.Height - 60;
+        ClientSize = new Size(ClientSize.Width, Math.Min(gereken, ekran));
+        Shown += (_, _) => _alinan.Focus(); // Kasiyer müşteriden alınan parayı hemen yazabilsin.
     }
 
     /// <summary>İndirim oranını siparişe uygular; ödenecek tutar yeniden hesaplanır.</summary>
@@ -133,10 +174,13 @@ public class HesapFormu : XtraForm
         ParaUstunuHesapla();
     }
 
-    /// <summary>Alınan paradan tutarı düşerek para üstünü anlık gösterir.</summary>
+    /// <summary>
+    /// Alınan paradan tutarı düşerek para üstünü anlık gösterir. Kullanıcı yazarken değer henüz
+    /// onaylanmamış olabileceği için kutudaki metin okunur.
+    /// </summary>
     private void ParaUstunuHesapla()
     {
-        var fark = _alinan.Value - _tutar.Value;
+        var fark = Deger(_alinan) - Deger(_tutar);
         _paraUstu.Text = fark >= 0 ? $"{fark:N2} ₺" : $"Eksik: {-fark:N2} ₺";
         _paraUstu.Appearance.ForeColor = fark >= 0 ? Color.FromArgb(46, 160, 67) : Color.FromArgb(215, 58, 73);
     }
@@ -251,8 +295,14 @@ public class HesapFormu : XtraForm
         _taksit.Value = 1;
     }
 
+    /// <summary>Kutudaki metni sayıya çevirir; çevrilemezse kutunun onaylı değerini döndürür.</summary>
+    private static decimal Deger(SpinEdit alan) =>
+        decimal.TryParse(alan.Text, System.Globalization.NumberStyles.Number,
+            System.Globalization.CultureInfo.CurrentCulture, out var sayi) ? sayi : alan.Value;
+
     private static void ParaAlani(SpinEdit alan)
     {
+        alan.TextChanged += (_, _) => (alan.FindForm() as HesapFormu)?.ParaUstunuHesapla();
         alan.Properties.MinValue = 0;
         alan.Properties.Increment = 10;
         alan.Properties.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
@@ -266,6 +316,7 @@ public class HesapFormu : XtraForm
     {
         _yerlesim.BeginUpdate();
         var hesap = _yerlesim.Root.AddGroup("Hesap");
+        Oge(hesap, "Ara toplam", _araToplam);
         Oge(hesap, "Genel toplam", _genelToplam);
         Oge(hesap, "Ödenen", _odenen);
         Oge(hesap, "Kalan", _kalan);

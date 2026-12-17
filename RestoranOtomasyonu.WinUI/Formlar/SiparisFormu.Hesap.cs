@@ -1,5 +1,4 @@
 using DevExpress.XtraEditors;
-using RestoranOtomasyonu.Entities;
 using RestoranOtomasyonu.WinUI.Yardimcilar;
 
 namespace RestoranOtomasyonu.WinUI.Formlar;
@@ -45,27 +44,12 @@ public partial class SiparisFormu
             return;
         SiparisNotuDegisti();
 
-        using var form = new HesapFormu(_siparisServisi.Getir(_siparis.Id));
-        var sonuc = form.ShowDialog(this);
-        if (sonuc == DialogResult.OK && form.KapananSiparis is { } kapanan)
+        if (HesapFormu.HesabiKapat(this, _siparis.Id))
         {
-            HesapKapandi(kapanan, form.SonOdeme);
             _siparis = null;
             DialogResult = DialogResult.OK;
             return;
         }
         Goster(_siparisServisi.Getir(_siparis.Id));
-    }
-
-    /// <summary>Hesap kapandıktan sonra para üstünü söyler ve fiş penceresini açar.</summary>
-    private void HesapKapandi(Siparis siparis, Odeme? sonOdeme)
-    {
-        var paraUstu = sonOdeme is NakitOdeme { ParaUstu: > 0 } nakit
-            ? $"{Environment.NewLine}Para üstü: {nakit.ParaUstu:N2} ₺"
-            : string.Empty;
-        Mesaj.Bilgi($"{siparis.Masa?.GorunenAd} hesabı kapandı: {siparis.GenelToplam:N2} ₺{paraUstu}", "Hesap kapandı");
-
-        using var fis = new FisFormu(siparis);
-        fis.ShowDialog(this);
     }
 }
