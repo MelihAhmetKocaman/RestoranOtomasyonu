@@ -72,9 +72,7 @@ public class AnaForm : RibbonForm
         _btnMasalar.ItemClick += (_, _) => ModulGoster<MasaModulu>();
         _btnPersonel.ItemClick += (_, _) => ModulGoster<PersonelModulu>();
         _btnRaporlar.ItemClick += (_, _) => ModulGoster<RaporModulu>();
-
-        // Henüz hazırlanmamış ekranların düğmeleri pasif kalır.
-        _btnAsistan.Enabled = false;
+        _btnAsistan.ItemClick += (_, _) => ModulGoster<AsistanModulu>();
     }
 
     /// <summary>
