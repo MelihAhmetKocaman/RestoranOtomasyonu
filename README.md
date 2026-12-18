@@ -13,8 +13,11 @@ Google Gemini destekli doğal dille sipariş girişi.
 - **Masa ve personel yönetimi:** bölüm, kapasite ve durum bilgisiyle masalar; görevleriyle personel.
 - **Sipariş:** masaya sipariş açma, ürün ekleme/çıkarma, adet ve mutfak notu. Ürünün fiyatı sipariş anında kalemde saklanır.
 - **Hesap kapatma:** yüzde indirim, nakit ve kartla parçalı ödeme, para üstü hesabı, fiş.
-- **Raporlar:** günlük ciro ve en çok satan ürünler.
-- **Yapay zekâ:** "masa 3'e 2 adana 1 ayran" gibi doğal dille sipariş girişi ve gün sonu satış özeti (Google Gemini).
+- **Raporlar:** seçilen tarih aralığında ciro, sipariş sayısı, ortalama hesap, indirim ve iptaller; günlük (tek günde
+  saatlik) ciro ve en çok satan 10 ürün grafikleri; ürün, gün, ödeme türü, garson ve saat tabloları.
+  Rapor **Excel'e** (her tablo ayrı sayfada) ve grafikleriyle birlikte **PDF'e** aktarılır.
+- **Yapay zekâ (Google Gemini):** "masa 3'e 2 adana 1 ayran" gibi doğal dille yazılan sipariş menüdeki ürünlere
+  eşlenir, kullanıcı onaylayınca masaya eklenir; gün sonunda satışlar yorumlanıp öneriler verilir.
 - **Girdi doğrulama:** tüm varlık property'leri hatalı değeri reddeder ve anlaşılır Türkçe mesaj verir.
   Düzenleme pencerelerinde hatalı alan `DXErrorProvider` ile işaretlenir, tüm hatalar tek mesajda listelenir.
 
@@ -32,6 +35,8 @@ Google Gemini destekli doğal dille sipariş girişi.
 | Hesap kapatma | Yüzde indirim, nakit ya da kart (son 4 hane, taksit), yazarken güncellenen para üstü, parçalı ödeme (ör. yarısı nakit yarısı kart) |
 | Fiş | Kalem notları ve birim fiyatlarıyla fiş; `.txt` veya PDF olarak kaydetme (Belgeler\RestoranOtomasyonu\Fisler) |
 | Açık Siparişler | Tüm açık hesaplar: masa, garson, açılış saati, süre, tutar, ödenen, kalan ve alt toplamlar; 90 dakikayı geçen siparişler kırmızı. Buradan sipariş açma, hesap kapatma ve iptal |
+| Satış Raporları | Başlangıç/bitiş tarihi ya da Bugün, Dün, Bu hafta, Bu ay düğmeleri; özet kartları, ciro ve en çok satanlar grafikleri (DevExpress ChartControl), alt sekmelerde tablolar; Excel ve PDF'e aktarma (Belgeler\RestoranOtomasyonu\Raporlar) |
+| Yapay Zekâ Asistanı | **Doğal dille sipariş:** metin yazılır, Gemini önerisi tabloda gösterilir (ürün, adet, not, metindeki ifade, menüde bulunamayanlar); masa ve garson değiştirilebilir, yanlış satır çıkarılabilir, onaydan sonra siparişe eklenir. **Gün sonu özeti:** seçilen günün satışları yorumlanır, öne çıkanlar ve öneriler yazılır |
 
 Sipariş ekranında kısayollar: **F2** ürün arama, **Enter** veya çift tık ürünü ekler, adisyonda **+ / −** adet,
 **Delete** kalemi çıkarır, **F9** hesap penceresini açar.
@@ -51,14 +56,22 @@ Pasif kayıtlar gri görünür. Silme her zaman onay sorusuyla yapılır.
 - `SiparisFormu` **partial** sınıftır: hesap bölümü ayrı dosyadadır (`SiparisFormu.Hesap.cs`) ve ana dosyaya
   partial metotlarla bağlanır.
 - Hesap penceresi nakit ve kart ödemesini soyut `Odeme` tipiyle aynı servis metoduna gönderir; fişteki ödeme
-  satırını her alt sınıf kendi `FisSatiri()` metoduyla yazar (çok biçimlilik).
+  satırını her alt sınıf kendi `FisSatiri()` metoduyla yazar (çok biçimlilik). Rapor servisi de ödemeleri
+  `OdemeTuruAdi` özelliğiyle gruplar; yeni bir ödeme türü eklense rapor kodu değişmez.
+- `IYapayZekaServisi` (arayüz): asistan yalnızca bu arayüzü tanır. `GeminiServisi` onu uygular; testlerde aynı
+  arayüzü uygulayan sahte bir servis verilerek internet olmadan denenebilir.
+- `AsistanServisi` ve `AsistanModulu` **partial** sınıflardır: doğal dille sipariş ve gün sonu özeti ayrı dosyalardadır.
+- Rapor satırları (`GunlukCiro`, `UrunSatisi` ...) değişmez **record** tiplerdir; Excel çıktısı tek bir generic
+  `Sayfa<T>` metoduyla her tablo türünü yazar.
+- Yapay zekâ istekleri `async/await` ile yapılır; istek sürerken ekran donmaz, düğmeler kilitlenir.
 
 ## Kullanılan teknolojiler
 
 | Alan | Teknoloji |
 |---|---|
 | Dil / platform | C#, .NET 10, Windows Forms |
-| Arayüz | DevExpress WinForms 26.1 |
+| Arayüz | DevExpress WinForms 26.1 (Ribbon, Grid, Layout, TileControl, ChartControl) |
+| Çıktılar | DevExpress Printing (PDF fiş ve rapor), DevExpress XlExport (Excel raporu) |
 | Veritabanı | SQL Server LocalDB |
 | Veri erişimi | Entity Framework Core 10 (Code First, Fluent API, migration'lar) |
 | Yapay zekâ | Google Gemini API (HttpClient + JSON) |
@@ -82,14 +95,19 @@ RestoranOtomasyonu.sln
 │   └── Migrations/
 ├── RestoranOtomasyonu.Business     Servisler ve iş kuralları
 │   ├── Istisnalar/                 RestoranException (soyut) ve türevleri, HataCevirici
-│   └── Servisler/                  ServisTemel (soyut), Menu, Masa, Personel, Siparis, Veritabani servisleri
+│   ├── Servisler/                  ServisTemel (soyut), Menu, Masa, Personel, Siparis, Rapor, Veritabani servisleri
+│   ├── Raporlar/                   Rapor satırı record'ları ve RaporOzeti
+│   └── YapayZeka/                  IYapayZekaServisi, GeminiServisi (HttpClient + JSON), AsistanServisi,
+│                                   SiparisOnerisi
 └── RestoranOtomasyonu.WinUI        DevExpress arayüzü (giriş noktası)
     ├── AnaForm.cs                  Ribbon menülü ana pencere, modüller arası geçiş
     ├── Moduller/                   ModulTemel (soyut), TanimModulTemel<T> (soyut, generic) ve ekranlar:
-    │                               Giriş, Masa Planı, Açık Siparişler, Kategori, Menü, Masa, Personel
+    │                               Giriş, Masa Planı, Açık Siparişler, Kategori, Menü, Masa, Personel,
+    │                               Satış Raporları, Yapay Zekâ Asistanı
     ├── Formlar/                    DuzenlemeFormuTemel<T> (soyut, generic), ekleme/düzenleme pencereleri,
     │                               Sipariş, Hesap ve Fiş pencereleri
-    └── Yardimcilar/                Mesaj kutuları, ikonlar, Türkçe enum metinleri, fiş çıktısı (.txt/PDF)
+    └── Yardimcilar/                Mesaj kutuları, ikonlar, Türkçe enum metinleri, fiş çıktısı (.txt/PDF),
+                                    rapor çıktısı (Excel/PDF)
 ```
 
 ### Katmanlar arası akış ve hata yönetimi
@@ -98,7 +116,8 @@ RestoranOtomasyonu.sln
 - Her servis metodu `ServisTemel.Calistir` içinde, kısa ömürlü bir `DbContext` ile ve `try/catch` altında çalışır.
 - EF Core ve SQL Server hataları `HataCevirici` ile anlamlı mesajlı istisnalara çevrilir:
   `IsKuraliException` (kural ihlali), `DogrulamaException` (geçersiz girdi),
-  `KayitBulunamadiException`, `VeritabaniException` (bağlantı/kayıt hatası).
+  `KayitBulunamadiException`, `VeritabaniException` (bağlantı/kayıt hatası), `YapayZekaException`
+  (anahtar yok, internet yok, kota doldu, model cevabı anlaşılamadı).
 - Arayüz bu mesajları `XtraMessageBox` ile gösterir; yakalanmayan hatalar da uygulamayı kapatmadan mesaj olarak gösterilir.
 - Siparişlerde kullanılmış kategori, ürün, masa ve personel silinmez, pasif yapılır (`SilmeSonucu.PasifYapildi`).
 
@@ -113,6 +132,10 @@ RestoranOtomasyonu.sln
 - Sipariş yalnızca boş ya da rezerve, aktif bir masaya taşınabilir; garson olarak yalnızca aktif personel atanabilir.
 - Hiç ürün eklenmeden kapatılan sipariş ekranındaki boş sipariş otomatik iptal edilir, masa dolu görünmez.
 - Sistemde en az bir aktif yönetici bulunmalıdır.
+- Yapay zekâ yalnızca öneri yapar: modelin döndürdüğü ürün kimlikleri menüyle, masa numarası masalarla tekrar
+  karşılaştırılır, adetler 1-99 arasına çekilir; kullanıcı onaylamadan hiçbir şey kaydedilmez. Öneri tek kayıtta
+  eklenir; bir ürün eklenemezse hiçbiri eklenmez.
+- Raporlarda yalnızca hesabı kapanmış siparişler kapanış tarihine göre sayılır; bir rapor en fazla 366 gün kapsar.
 
 ### Veritabanı tabloları ve ilişkiler
 
@@ -181,8 +204,10 @@ değişkeni olarak kaydedin. Anahtar koda veya repoya yazılmaz.
 setx GEMINI_API_KEY "anahtarınız"
 ```
 
-Komuttan sonra Visual Studio'yu yeniden açın. Anahtar tanımlı değilse uygulama çalışır, yalnızca yapay zekâ
-özellikleri kullanıldığında uyarı verir.
+Anahtar tanımlı değilse uygulama çalışır; Yapay Zekâ Asistanı ekranı ne yapılması gerektiğini yazar.
+Varsayılan model `gemini-flash-latest`'tir; başka bir model için isteğe bağlı `GEMINI_MODEL` ortam değişkeni
+tanımlanabilir. Google bazı projelerde ücretsiz kullanımı kapatır; bu durumda uygulama "faturalandırmayı açın ya da
+başka bir hesapla anahtar alın" uyarısı verir.
 
 ### 6. Çalıştırın
 
