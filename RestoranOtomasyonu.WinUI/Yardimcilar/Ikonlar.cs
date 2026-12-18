@@ -1,3 +1,4 @@
+using System.IO;
 using DevExpress.Images;
 using DevExpress.Utils.Svg;
 
@@ -30,6 +31,8 @@ internal static class Ikonlar
     public const string AktifYap = "svgimages/icon builder/actions_checkcircled.svg";
     public const string PasifYap = "svgimages/icon builder/actions_remove.svg";
     public const string Rezervasyon = "svgimages/icon builder/actions_calendar.svg";
+    public const string Excel = "svgimages/export/exporttoxlsx.svg";
+    public const string Pdf = "svgimages/export/exporttopdf.svg";
 
     /// <summary>Verilen yoldaki SVG ikonu döndürür; bulunamazsa null (düğme ikonsuz görünür).</summary>
     public static SvgImage? Getir(string yol)
