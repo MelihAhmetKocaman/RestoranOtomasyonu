@@ -150,8 +150,13 @@ public class GeminiServisi : IYapayZekaServisi
         }
 
         var anahtarHatali = apiMesaji?.Contains("API key", StringComparison.OrdinalIgnoreCase) == true;
+        var faturaGerekli = apiMesaji?.Contains("billing", StringComparison.OrdinalIgnoreCase) == true;
         var mesaj = kod switch
         {
+            HttpStatusCode.Forbidden when faturaGerekli =>
+                "Gemini API bu anahtarın Google projesinde kullanıma açık değil (ücretsiz kullanım bu proje için kapalı)." +
+                Environment.NewLine + "aistudio.google.com adresinden projede faturalandırmayı açın ya da başka bir " +
+                $"Google hesabıyla yeni bir anahtar alıp {AnahtarDegiskeni} ortam değişkenine yazın.",
             HttpStatusCode.BadRequest when anahtarHatali =>
                 $"Gemini API anahtarı geçersiz. {AnahtarDegiskeni} ortam değişkenindeki anahtarı kontrol edin.",
             HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden =>

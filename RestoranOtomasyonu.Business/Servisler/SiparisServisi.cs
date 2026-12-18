@@ -6,6 +6,12 @@ using RestoranOtomasyonu.Entities;
 
 namespace RestoranOtomasyonu.Business.Servisler;
 
+/// <summary>Siparişe toplu eklenecek bir ürün satırı.</summary>
+/// <param name="UrunId">Eklenecek ürün.</param>
+/// <param name="Adet">Adet (1-99).</param>
+/// <param name="Not">Mutfak notu (isteğe bağlı).</param>
+public sealed record YeniKalem(int UrunId, int Adet, string? Not = null);
+
 /// <summary>
 /// Sipariş (adisyon) işlemleri: masada sipariş açma, ürün ekleme/çıkarma, indirim ve iptal.
 /// Masanın durumu (boş/dolu) sipariş açılıp kapandıkça burada güncellenir.
@@ -59,25 +65,69 @@ public partial class SiparisServisi : ServisTemel
     public Siparis SiparisAc(int masaId, int personelId, string? not = null) =>
         Calistir(baglam =>
         {
-            var masa = Bul(new EfDepo<Masa>(baglam), masaId, "Masa");
-            if (!masa.AktifMi)
-                throw new IsKuraliException($"Masa {masa.MasaNo} pasif; sipariş açılamaz.");
-
-            var siparisDepo = new EfDepo<Siparis>(baglam);
-            if (masa.Durum == MasaDurumu.Dolu ||
-                siparisDepo.VarMi(s => s.MasaId == masaId && s.Durum == SiparisDurumu.Acik))
-                throw new IsKuraliException($"Masa {masa.MasaNo} üzerinde zaten açık bir sipariş var.");
-
-            var personel = Bul(new EfDepo<Personel>(baglam), personelId, "Personel");
-            if (!personel.AktifMi)
-                throw new IsKuraliException($"{personel.AdSoyad} pasif personel; sipariş açamaz.");
-
-            var siparis = new Siparis { MasaId = masaId, PersonelId = personelId, Not = not };
-            siparisDepo.Ekle(siparis);
-            masa.Durum = MasaDurumu.Dolu;
-            siparisDepo.Kaydet();
+            var siparis = YeniSiparisHazirla(baglam, masaId, personelId, not);
+            baglam.SaveChanges();
             return TamSorgu(baglam).AsNoTracking().First(s => s.Id == siparis.Id);
         });
+
+    /// <summary>
+    /// Kuralları kontrol edip yeni siparişi bağlama ekler ve masayı dolu yapar; kaydetmeyi çağırana bırakır.
+    /// Böylece sipariş açma ve ilk kalemlerin eklenmesi tek kayıtta (hep birlikte ya da hiç) yapılabilir.
+    /// </summary>
+    private static Siparis YeniSiparisHazirla(RestoranDbContext baglam, int masaId, int personelId, string? not)
+    {
+        var masa = Bul(new EfDepo<Masa>(baglam), masaId, "Masa");
+        if (!masa.AktifMi)
+            throw new IsKuraliException($"Masa {masa.MasaNo} pasif; sipariş açılamaz.");
+
+        var siparisDepo = new EfDepo<Siparis>(baglam);
+        if (masa.Durum == MasaDurumu.Dolu ||
+            siparisDepo.VarMi(s => s.MasaId == masaId && s.Durum == SiparisDurumu.Acik))
+            throw new IsKuraliException($"Masa {masa.MasaNo} üzerinde zaten açık bir sipariş var.");
+
+        var personel = Bul(new EfDepo<Personel>(baglam), personelId, "Personel");
+        if (!personel.AktifMi)
+            throw new IsKuraliException($"{personel.AdSoyad} pasif personel; sipariş açamaz.");
+
+        var siparis = new Siparis { MasaId = masaId, Masa = masa, PersonelId = personelId, Not = not };
+        siparisDepo.Ekle(siparis);
+        masa.Durum = MasaDurumu.Dolu;
+        return siparis;
+    }
+
+    /// <summary>
+    /// Birden çok ürünü tek seferde masaya ekler (yapay zekâ asistanının onaylanan önerisi için).
+    /// Masada açık sipariş varsa ona eklenir, yoksa verilen garsonla yeni sipariş açılır.
+    /// Kalemlerden biri eklenemezse hiçbiri eklenmez ve sipariş açılmaz.
+    /// </summary>
+    /// <returns>Güncel sipariş.</returns>
+    public Siparis KalemleriEkle(int masaId, int personelId, IReadOnlyCollection<YeniKalem> kalemler)
+    {
+        ArgumentNullException.ThrowIfNull(kalemler);
+        if (kalemler.Count == 0)
+            throw new DogrulamaException("Eklenecek ürün yok.");
+
+        return Calistir(baglam =>
+        {
+            var siparis = TamSorgu(baglam).FirstOrDefault(s => s.MasaId == masaId && s.Durum == SiparisDurumu.Acik)
+                          ?? YeniSiparisHazirla(baglam, masaId, personelId, null);
+
+            var urunDepo = new EfDepo<Urun>(baglam);
+            foreach (var yeni in kalemler)
+            {
+                if (yeni.Adet <= 0 || yeni.Adet > SiparisKalemi.EnFazlaAdet)
+                    throw new DogrulamaException($"Adet 1 ile {SiparisKalemi.EnFazlaAdet} arasında olmalıdır.");
+                var urun = urunDepo.Sorgu().Include(u => u.Kategori).FirstOrDefault(u => u.Id == yeni.UrunId)
+                           ?? throw new KayitBulunamadiException("Ürün", yeni.UrunId);
+                if (urun.Kategori is { AktifMi: false })
+                    throw new IsKuraliException($"'{urun.Kategori.Ad}' kategorisi satışta değil.");
+                siparis.KalemEkle(urun, yeni.Adet, yeni.Not);
+            }
+
+            baglam.SaveChanges();
+            return TamSorgu(baglam).AsNoTracking().First(s => s.Id == siparis.Id);
+        });
+    }
 
     /// <summary>
     /// Siparişe ürün ekler. Ürün ve kategorisi satışta olmalıdır; aynı ürün aynı notla
