@@ -12,6 +12,21 @@
     <Nullable>enable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationIcon>uygulama.ico</ApplicationIcon>
+    <AssemblyName>RestoranOtomasyonu</AssemblyName>
+    <RootNamespace>RestoranOtomasyonu.WinUI</RootNamespace>
+  </PropertyGroup>
+
+  <!-- Sürüm ve dosya bilgileri: exe'nin Özellikler > Ayrıntılar sekmesinde ve Hakkında penceresinde görünür. -->
+  <PropertyGroup>
+    <Version>1.0.0</Version>
+    <Product>Restoran Otomasyonu</Product>
+    <AssemblyTitle>Restoran Otomasyonu</AssemblyTitle>
+    <Description>Nesne Tabanlı Programlama dönem projesi: restoran sipariş, hesap ve rapor otomasyonu</Description>
+    <Authors>Melih Ahmet KOCAMAN</Authors>
+    <Company>Fırat Üniversitesi Teknoloji Fakültesi</Company>
+    <Copyright>© 2026 Melih Ahmet KOCAMAN</Copyright>
+    <NeutralLanguage>tr-TR</NeutralLanguage>
   </PropertyGroup>
 
   <ItemGroup>

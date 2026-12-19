@@ -2,6 +2,7 @@ using DevExpress.Utils;
 using DevExpress.XtraBars;
 using DevExpress.XtraBars.Ribbon;
 using DevExpress.XtraEditors;
+using RestoranOtomasyonu.WinUI.Formlar;
 using RestoranOtomasyonu.WinUI.Moduller;
 using RestoranOtomasyonu.WinUI.Yardimcilar;
 
@@ -42,6 +43,8 @@ public class AnaForm : RibbonForm
         StartPosition = FormStartPosition.CenterScreen;
         MinimumSize = new Size(1100, 700);
         WindowState = FormWindowState.Maximized;
+        // Görev çubuğunda ve pencere başlığında exe'ye gömülü uygulama simgesi görünür.
+        IconOptions.Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
 
         RibbonOlustur();
         DurumCubuguOlustur();
@@ -136,6 +139,12 @@ public class AnaForm : RibbonForm
         _btnAsistan = Dugme(raporlar, "Yapay Zekâ Asistanı", Ikonlar.Asistan);
 
         var uygulama = Grup(restoranSayfasi, "Uygulama");
+        var hakkinda = Dugme(uygulama, "Hakkında", Ikonlar.Hakkinda);
+        hakkinda.ItemClick += (_, _) =>
+        {
+            using var pencere = new HakkindaFormu();
+            pencere.ShowDialog(this);
+        };
         _btnCikis = Dugme(uygulama, "Çıkış", Ikonlar.Cikis);
         _btnCikis.ItemClick += (_, _) => Close();
 

@@ -33,6 +33,7 @@ internal static class Ikonlar
     public const string Rezervasyon = "svgimages/icon builder/actions_calendar.svg";
     public const string Excel = "svgimages/export/exporttoxlsx.svg";
     public const string Pdf = "svgimages/export/exporttopdf.svg";
+    public const string Hakkinda = "svgimages/icon builder/actions_info.svg";
 
     /// <summary>Verilen yoldaki SVG ikonu döndürür; bulunamazsa null (düğme ikonsuz görünür).</summary>
     public static SvgImage? Getir(string yol)
