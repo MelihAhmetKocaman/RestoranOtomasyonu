@@ -18,6 +18,7 @@ static class Program
         ApplicationConfiguration.Initialize();
         WindowsFormsSettings.DefaultFont = new Font("Segoe UI", 9.75f);
         UserLookAndFeel.Default.SetSkinStyle(SkinStyle.WXI);
+        TurkceYerellestirme.Uygula();
 
         // Hiçbir yerde yakalanmayan hatalar uygulamayı kapatmak yerine mesaj olarak gösterilir.
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
