@@ -23,7 +23,7 @@ public class HakkindaFormu : XtraForm
         MaximizeBox = MinimizeBox = false;
         ShowInTaskbar = false;
         StartPosition = FormStartPosition.CenterParent;
-        ClientSize = new Size(560, 400);
+        ClientSize = new Size(640, 480);
         Padding = new Padding(20);
 
         var derleme = Assembly.GetExecutingAssembly();
@@ -41,7 +41,7 @@ public class HakkindaFormu : XtraForm
         resim.Properties.ShowMenu = false;
         resim.Properties.ReadOnly = true;
         resim.BackColor = Color.Transparent;
-        resim.Image = Icon.ExtractAssociatedIcon(Application.ExecutablePath)?.ToBitmap();
+        resim.Image = Ikonlar.UygulamaSimgesi?.ToBitmap();
 
         var baslik = new LabelControl { Text = urun, Location = new Point(136, 24) };
         baslik.Appearance.Font = new Font(Font.FontFamily, 18f, FontStyle.Bold);
@@ -49,27 +49,30 @@ public class HakkindaFormu : XtraForm
         var altBaslik = new LabelControl
         {
             Text = $"Sürüm {surum}{Environment.NewLine}Nesne Tabanlı Programlama Dönem Projesi{Environment.NewLine}" +
-                   $"Melih Ahmet KOCAMAN - 250541088{Environment.NewLine}Fırat Üniversitesi Teknoloji Fakültesi, Yazılım Mühendisliği",
+                   $"Melih Ahmet KOCAMAN - 250541088{Environment.NewLine}Fırat Üniversitesi Teknoloji Fakültesi",
             Location = new Point(136, 64),
         };
 
         var ayrintilar = new MemoEdit
         {
-            Location = new Point(20, 140),
-            Size = new Size(520, 190),
+            Location = new Point(20, 170),
+            Size = new Size(600, 240),
             Text = AyrintiMetni(hakki),
         };
         ayrintilar.Properties.ReadOnly = true;
         ayrintilar.Properties.ScrollBars = ScrollBars.Vertical;
 
-        var gunlukDugmesi = new SimpleButton { Text = "Hata günlüğü klasörünü aç", Location = new Point(20, 346), Size = new Size(210, 32) };
+        var gunlukDugmesi = new SimpleButton { Text = "Hata günlüğü klasörünü aç", Location = new Point(20, 428), Size = new Size(220, 32) };
         gunlukDugmesi.Click += (_, _) => KlasorAc(HataGunlugu.Klasor);
 
         var kapatDugmesi = new SimpleButton
         {
-            Text = "Kapat", Location = new Point(440, 346), Size = new Size(100, 32), DialogResult = DialogResult.OK,
+            Text = "Kapat", Location = new Point(520, 428), Size = new Size(100, 32), DialogResult = DialogResult.OK,
         };
         AcceptButton = CancelButton = kapatDugmesi;
+        // Açılışta odak Kapat düğmesinde olsun; aksi halde metin kutusunun tamamı seçili görünür.
+        // (ActiveControl kurucuda atanamaz: denetimler henüz görünür değildir.)
+        Shown += (_, _) => kapatDugmesi.Focus();
 
         Controls.AddRange(new Control[] { resim, baslik, altBaslik, ayrintilar, gunlukDugmesi, kapatDugmesi });
     }

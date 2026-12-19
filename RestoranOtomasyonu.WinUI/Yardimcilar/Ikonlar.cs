@@ -35,6 +35,26 @@ internal static class Ikonlar
     public const string Pdf = "svgimages/export/exporttopdf.svg";
     public const string Hakkinda = "svgimages/icon builder/actions_info.svg";
 
+    private static Icon? _uygulamaSimgesi;
+
+    /// <summary>
+    /// Exe'ye gömülü uygulama simgesi (uygulama.ico). Ana pencere ve diğer pencereler bunu kullanır;
+    /// böylece başlık çubuğunda DevExpress'in varsayılan simgesi yerine uygulamanın simgesi görünür.
+    /// </summary>
+    public static Icon? UygulamaSimgesi => _uygulamaSimgesi ??= SimgeyiOku();
+
+    private static Icon? SimgeyiOku()
+    {
+        try
+        {
+            return Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        }
+        catch (Exception ex) when (ex is ArgumentException or IOException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>Verilen yoldaki SVG ikonu döndürür; bulunamazsa null (düğme ikonsuz görünür).</summary>
     public static SvgImage? Getir(string yol)
     {

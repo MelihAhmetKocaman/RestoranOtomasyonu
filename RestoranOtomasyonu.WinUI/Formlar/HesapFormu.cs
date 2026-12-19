@@ -57,6 +57,7 @@ public class HesapFormu : XtraForm
         Text = $"Hesap kapat - {siparis.Masa?.GorunenAd} (Sipariş #{siparis.Id})";
         FormBorderStyle = FormBorderStyle.FixedDialog;
         StartPosition = FormStartPosition.CenterParent;
+        IconOptions.Icon = Ikonlar.UygulamaSimgesi;
         MaximizeBox = MinimizeBox = false;
         ShowInTaskbar = false;
         ClientSize = new Size(600, 600); // Yükseklik OnLoad'da içeriğe göre ayarlanır.

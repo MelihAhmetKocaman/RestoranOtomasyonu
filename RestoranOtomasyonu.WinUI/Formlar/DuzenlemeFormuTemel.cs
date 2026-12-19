@@ -41,6 +41,7 @@ public abstract class DuzenlemeFormuTemel<T> : XtraForm where T : VarlikTemel
         Text = kayit is null ? $"Yeni {kayitTuru.ToLower()}" : $"{kayitTuru} düzenle - {kayit.GorunenAd}";
         FormBorderStyle = FormBorderStyle.FixedDialog;
         StartPosition = FormStartPosition.CenterParent;
+        IconOptions.Icon = Ikonlar.UygulamaSimgesi;
         MaximizeBox = false;
         MinimizeBox = false;
         ShowInTaskbar = false;

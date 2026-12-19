@@ -40,7 +40,8 @@ internal static class FisCiktisi
     public static void PdfKaydet(string metin, string yol)
     {
         ArgumentException.ThrowIfNullOrEmpty(yol);
-        const float satirYuksekligi = 15f;
+        // 15 birimde y, p, ç gibi harflerin alt uçları kesiliyordu; satır yazı boyuna göre biraz yüksek tutulur.
+        const float satirYuksekligi = 18f;
         var satirlar = metin.Replace("\r\n", "\n").Split('\n');
 
         using var yazdirma = new PrintingSystem();

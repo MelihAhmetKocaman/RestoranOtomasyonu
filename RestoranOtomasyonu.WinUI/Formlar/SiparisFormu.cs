@@ -68,6 +68,7 @@ public partial class SiparisFormu : XtraForm
         _masa = masa;
         Text = $"{masa.GorunenAd} - Sipariş";
         StartPosition = FormStartPosition.CenterParent;
+        IconOptions.Icon = Ikonlar.UygulamaSimgesi;
         Size = new Size(1240, 760);
         MinimumSize = new Size(1000, 620);
         ShowInTaskbar = false;

@@ -110,6 +110,8 @@ public class RaporModulu : ModulTemel
             Horizontal = false,
             SplitterPosition = 310
         };
+        // Sabit 310 piksel küçük ekranlarda tablolara yer bırakmıyordu; grafikler yüksekliğin yarısını alır.
+        bolucu.SizeChanged += (_, _) => bolucu.SplitterPosition = Math.Max(220, bolucu.Height / 2);
         bolucu.Panel1.Controls.Add(grafikler);
         bolucu.Panel2.Controls.Add(_sekmeler);
         bolucu.Panel2.Padding = new Padding(0, 8, 0, 0);
@@ -196,6 +198,12 @@ public class RaporModulu : ModulTemel
         {
             diyagram.Rotated = true;
             diyagram.AxisX.Reverse = true;
+            // Grafik alçak olduğunda DevExpress çakışan etiketleri gizler ve ürünlerin yarısının adı
+            // görünmez; on ürünün hepsinin adı yazılsın diye gizleme kapatılır.
+            diyagram.AxisX.Label.ResolveOverlappingOptions.AllowHide = false;
+            diyagram.AxisX.Label.ResolveOverlappingOptions.AllowStagger = false;
+            diyagram.AxisX.QualitativeScaleOptions.AutoGrid = false;
+            diyagram.AxisX.QualitativeScaleOptions.GridSpacing = 1;
         }
     }
 
@@ -329,7 +337,8 @@ public class RaporModulu : ModulTemel
 
     private static DateEdit TarihKutusu()
     {
-        var kutu = new DateEdit { Width = 120, Margin = new Padding(0, 4, 12, 0) };
+        // 120 piksel WXI temasında "13.12.2026" metnini kesiyordu.
+        var kutu = new DateEdit { Width = 140, Margin = new Padding(0, 4, 12, 0) };
         kutu.Properties.DisplayFormat.FormatString = "dd.MM.yyyy";
         kutu.Properties.EditFormat.FormatString = "dd.MM.yyyy";
         kutu.Properties.MaskSettings.UseMaskAsDisplayFormat = true;

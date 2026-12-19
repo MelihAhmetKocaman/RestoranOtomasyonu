@@ -28,7 +28,7 @@ public partial class AsistanModulu : ModulTemel
     private readonly XtraTabControl _sekmeler = new() { Dock = DockStyle.Fill };
     private readonly LabelControl _durum = new() { Dock = DockStyle.Top, AutoSizeMode = LabelAutoSizeMode.Vertical };
     private readonly MemoEdit _metin = new() { Dock = DockStyle.Top, Height = 72 };
-    private readonly SimpleButton _btnCozumle = new() { Text = "Çözümle (Ctrl+Enter)", Size = new Size(170, 32) };
+    private readonly SimpleButton _btnCozumle = new() { Text = "Çözümle (Ctrl+Enter)", Size = new Size(200, 32) };
     private readonly MarqueeProgressBarControl _bekleme = new() { Size = new Size(160, 18), Visible = false };
     private readonly LookUpEdit _masa = new() { Width = 160 };
     private readonly LookUpEdit _garson = new() { Width = 200 };

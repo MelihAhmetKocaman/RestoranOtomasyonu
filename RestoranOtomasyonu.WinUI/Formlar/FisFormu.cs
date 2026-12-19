@@ -26,6 +26,7 @@ public class FisFormu : XtraForm
         Text = $"Fiş - {siparis.Masa?.GorunenAd} (Sipariş #{siparis.Id})";
         FormBorderStyle = FormBorderStyle.FixedDialog;
         StartPosition = FormStartPosition.CenterParent;
+        IconOptions.Icon = Ikonlar.UygulamaSimgesi;
         MaximizeBox = MinimizeBox = false;
         ShowInTaskbar = false;
         ClientSize = new Size(470, 600);

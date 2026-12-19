@@ -44,7 +44,7 @@ public class AnaForm : RibbonForm
         MinimumSize = new Size(1100, 700);
         WindowState = FormWindowState.Maximized;
         // Görev çubuğunda ve pencere başlığında exe'ye gömülü uygulama simgesi görünür.
-        IconOptions.Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        IconOptions.Icon = Ikonlar.UygulamaSimgesi;
 
         RibbonOlustur();
         DurumCubuguOlustur();
