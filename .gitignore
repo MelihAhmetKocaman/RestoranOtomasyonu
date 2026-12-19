@@ -38,3 +38,7 @@ sunum-notlari.md
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+## Yayın ve kurulum çıktıları (kurulum .exe dosyası GitHub Release'e yüklenir)
+publish/
+Setup/Cikti/

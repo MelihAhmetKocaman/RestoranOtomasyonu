@@ -1,0 +1,19 @@
+﻿KURULUM TAMAMLANDI
+
+İLK AÇILIŞ
+Uygulama ilk açıldığında LocalDB üzerinde "RestoranOtomasyonuDb" veritabanını kendisi oluşturur
+ve örnek verileri ekler (5 kategori, 24 ürün, 12 masa, 3 personel). Bu birkaç saniye sürebilir.
+
+YAPAY ZEKÂ ASİSTANI (İSTEĞE BAĞLI)
+Doğal dille sipariş ve gün sonu özeti için Google Gemini API anahtarı gerekir:
+  1. https://aistudio.google.com/apikey adresinden anahtar alın.
+  2. Komut isteminde şu komutu çalıştırın:  setx GEMINI_API_KEY "anahtarınız"
+  3. Uygulamayı yeniden açın.
+Anahtar yoksa uygulamanın diğer bölümleri normal çalışır.
+
+ÇIKTILAR
+Fişler ve raporlar Belgeler\RestoranOtomasyonu klasörüne kaydedilir.
+Hata ayrıntıları %LocalAppData%\RestoranOtomasyonu\Gunluk klasörüne yazılır.
+
+KALDIRMA
+Uygulamayı kaldırmak veritabanını silmez; satış kayıtlarınız korunur.

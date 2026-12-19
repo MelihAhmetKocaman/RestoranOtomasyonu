@@ -1,0 +1,15 @@
+﻿RESTORAN OTOMASYONU 1.0
+
+Fırat Üniversitesi Teknoloji Fakültesi, Yazılım Mühendisliği Bölümü
+YMH219 Nesne Tabanlı Programlama dersi dönem projesi
+Geliştiren: Melih Ahmet KOCAMAN (250541088)
+
+Masa planı, sipariş alma, hesap kapatma (nakit / kart, indirim, para üstü), fiş,
+satış raporları (Excel / PDF) ve Google Gemini destekli yapay zekâ asistanı içeren
+restoran otomasyonu.
+
+KURULUMDAN ÖNCE
+- Windows 10 veya 11 (64 bit) gerekir.
+- .NET kurulu olması gerekmez; çalışma zamanı uygulamayla birlikte gelir.
+- Veriler SQL Server Express LocalDB üzerinde saklanır. Visual Studio kuruluysa LocalDB
+  genellikle hazırdır. Kurulu değilse kurulum sizi uyarır.
