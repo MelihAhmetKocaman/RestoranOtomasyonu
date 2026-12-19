@@ -7,6 +7,12 @@ Küçük ve orta ölçekli bir restoranın günlük işlerini yöneten masaüst�
 masa planı, garson bazlı sipariş alma, hesap kapatma (nakit / kart, indirim, para üstü), raporlar ve
 Google Gemini destekli doğal dille sipariş girişi.
 
+**İndir:** hazır kurulum dosyası (`RestoranOtomasyonu-Kurulum-1.0.0.exe`) projenin
+[Releases](https://github.com/MelihAhmetKocaman/RestoranOtomasyonu/releases) sayfasındadır. Kurulum adımları
+[aşağıda](#kurulum-dosyasıyla-önerilen) anlatılmıştır.
+
+![Masa planı](docs/screenshots/02-masa-plani.png)
+
 ## Özellikler
 
 - **Menü yönetimi:** kategoriler ve ürünler; ürünler silinmek yerine pasif yapılır, böylece geçmiş siparişler bozulmaz.
@@ -20,6 +26,12 @@ Google Gemini destekli doğal dille sipariş girişi.
   eşlenir, kullanıcı onaylayınca masaya eklenir; gün sonunda satışlar yorumlanıp öneriler verilir.
 - **Girdi doğrulama:** tüm varlık property'leri hatalı değeri reddeder ve anlaşılır Türkçe mesaj verir.
   Düzenleme pencerelerinde hatalı alan `DXErrorProvider` ile işaretlenir, tüm hatalar tek mesajda listelenir.
+- **Hata yönetimi:** kullanıcı her zaman anlaşılır bir Türkçe mesaj görür; veritabanı ve beklenmeyen hataların teknik
+  ayrıntısı `%LocalAppData%\RestoranOtomasyonu\Gunluk` klasöründeki günlük dosyasına yazılır (30 günden eskiler silinir).
+  Uygulama aynı anda yalnızca bir kez açılabilir.
+- **PDF çıktıları:** fiş (A5) ve satış raporu (A4, grafik ve tablolarla) PDF olarak kaydedilir.
+- **Türkçe arayüz:** DevExpress'in kendi metinleri de (mesaj kutusu düğmeleri, grid menüleri, arama ve filtre) Türkçedir.
+- **Kurulum dosyası:** Inno Setup ile hazırlanmış Türkçe kurulum sihirbazı; .NET kurulu olmayan bilgisayarda da çalışır.
 
 ## Ekranlar
 
@@ -37,6 +49,7 @@ Google Gemini destekli doğal dille sipariş girişi.
 | Açık Siparişler | Tüm açık hesaplar: masa, garson, açılış saati, süre, tutar, ödenen, kalan ve alt toplamlar; 90 dakikayı geçen siparişler kırmızı. Buradan sipariş açma, hesap kapatma ve iptal |
 | Satış Raporları | Başlangıç/bitiş tarihi ya da Bugün, Dün, Bu hafta, Bu ay düğmeleri; özet kartları, ciro ve en çok satanlar grafikleri (DevExpress ChartControl), alt sekmelerde tablolar; Excel ve PDF'e aktarma (Belgeler\RestoranOtomasyonu\Raporlar) |
 | Yapay Zekâ Asistanı | **Doğal dille sipariş:** metin yazılır, Gemini önerisi tabloda gösterilir (ürün, adet, not, metindeki ifade, menüde bulunamayanlar); masa ve garson değiştirilebilir, yanlış satır çıkarılabilir, onaydan sonra siparişe eklenir. **Gün sonu özeti:** seçilen günün satışları yorumlanır, öne çıkanlar ve öneriler yazılır |
+| Hakkında | Sürüm, geliştirici, kullanılan teknolojiler; veritabanı, çıktı ve hata günlüğü klasörleri; Gemini anahtarının tanımlı olup olmadığı |
 
 Sipariş ekranında kısayollar: **F2** ürün arama, **Enter** veya çift tık ürünü ekler, adisyonda **+ / −** adet,
 **Delete** kalemi çıkarır, **F9** hesap penceresini açar.
@@ -44,6 +57,19 @@ Sipariş ekranında kısayollar: **F2** ürün arama, **Enter** veya çift tık 
 Tüm tanım ekranlarında: üstte **Yeni / Düzenle / Sil / Pasif yap** düğmeleri, anlık arama kutusu,
 "Pasif kayıtları göster" seçeneği; satıra çift tıklama veya Enter ile düzenleme, Delete ile silme.
 Pasif kayıtlar gri görünür. Silme her zaman onay sorusuyla yapılır.
+
+### Ekran görüntüleri
+
+| | |
+|---|---|
+| ![Ana sayfa](docs/screenshots/01-ana-sayfa.png) Ana sayfa | ![Sipariş ekranı](docs/screenshots/03-siparis-ekrani.png) Sipariş ekranı |
+| ![Hesap kapatma](docs/screenshots/04-hesap-kapatma.png) Hesap kapatma | ![Fiş](docs/screenshots/05-fis.png) Fiş |
+| ![Açık siparişler](docs/screenshots/06-acik-siparisler.png) Açık siparişler | ![Menü](docs/screenshots/09-menu.png) Menü |
+| ![Doğrulama mesajı](docs/screenshots/11-dogrulama-mesaji.png) Doğrulama mesajı | ![İşaretli alanlar](docs/screenshots/12-dogrulama-alanlar.png) Hatalı alanlar `DXErrorProvider` ile işaretlenir |
+| ![Satış raporları](docs/screenshots/17-satis-raporlari.png) Satış raporları | ![Yapay zekâ asistanı](docs/screenshots/18-yapay-zeka-asistani.png) Yapay zekâ asistanı |
+| ![Rapor PDF](docs/screenshots/cikti-rapor-pdf-1.png) Rapor PDF çıktısı | ![Fiş PDF](docs/screenshots/cikti-fis-pdf-1.png) Fiş PDF çıktısı |
+
+Diğer ekranlar (kategoriler, masalar, personel, düzenleme pencereleri, Hakkında) `docs/screenshots` klasöründedir.
 
 ### Arayüzde kullanılan OOP yapıları
 
@@ -76,6 +102,7 @@ Pasif kayıtlar gri görünür. Silme her zaman onay sorusuyla yapılır.
 | Veri erişimi | Entity Framework Core 10 (Code First, Fluent API, migration'lar) |
 | Yapay zekâ | Google Gemini API (HttpClient + JSON) |
 | Geliştirme ortamı | Visual Studio 2026 Community |
+| Kurulum | Inno Setup 6 (self-contained win-x64 yayın) |
 
 ## Proje yapısı
 
@@ -105,9 +132,13 @@ RestoranOtomasyonu.sln
     │                               Giriş, Masa Planı, Açık Siparişler, Kategori, Menü, Masa, Personel,
     │                               Satış Raporları, Yapay Zekâ Asistanı
     ├── Formlar/                    DuzenlemeFormuTemel<T> (soyut, generic), ekleme/düzenleme pencereleri,
-    │                               Sipariş, Hesap ve Fiş pencereleri
-    └── Yardimcilar/                Mesaj kutuları, ikonlar, Türkçe enum metinleri, fiş çıktısı (.txt/PDF),
-                                    rapor çıktısı (Excel/PDF)
+    │                               Sipariş, Hesap, Fiş ve Hakkında pencereleri
+    ├── Yardimcilar/                Mesaj kutuları, hata günlüğü, DevExpress Türkçe metinleri, ikonlar,
+    │                               Türkçe enum metinleri, fiş çıktısı (.txt/PDF), rapor çıktısı (Excel/PDF)
+    └── Properties/PublishProfiles/ Kurulum için self-contained win-x64 yayın ayarı
+Setup/                              Inno Setup betiği (RestoranOtomasyonu.iss), kurulum bilgi metinleri ve
+                                    kurulum dosyasını üreten KurulumOlustur.ps1
+docs/screenshots/                   Ekran görüntüleri (kurulum/ alt klasöründe kurulum adımları)
 ```
 
 ### Katmanlar arası akış ve hata yönetimi
@@ -119,6 +150,11 @@ RestoranOtomasyonu.sln
   `KayitBulunamadiException`, `VeritabaniException` (bağlantı/kayıt hatası), `YapayZekaException`
   (anahtar yok, internet yok, kota doldu, model cevabı anlaşılamadı).
 - Arayüz bu mesajları `XtraMessageBox` ile gösterir; yakalanmayan hatalar da uygulamayı kapatmadan mesaj olarak gösterilir.
+- Veritabanı ve beklenmeyen hataların iç istisnaları ve yığın izi `HataGunlugu` ile günlük dosyasına yazılır;
+  mesajda dosyanın yeri belirtilir. Kullanıcının düzeltebileceği uyarılar (doğrulama, iş kuralı) günlüğe yazılmaz.
+  Örnek: LocalDB'ye ulaşılamadığında uygulama açılmaz, nedenini ve günlüğün yerini söyler:
+
+  ![Veritabanı hatası](docs/screenshots/20-veritabani-hatasi.png)
 - Siparişlerde kullanılmış kategori, ürün, masa ve personel silinmez, pasif yapılır (`SilmeSonucu.PasifYapildi`).
 
 ### Başlıca iş kuralları
@@ -153,7 +189,31 @@ RestoranOtomasyonu.sln
 
 ## Kurulum ve çalıştırma
 
-### Gereksinimler
+### Kurulum dosyasıyla (önerilen)
+
+Gereksinimler: Windows 10/11 (64 bit) ve SQL Server Express LocalDB. .NET kurulu olması gerekmez; çalışma zamanı
+uygulamayla birlikte gelir. Visual Studio kurulu bilgisayarlarda LocalDB genellikle hazırdır
+(`sqllocaldb info` komutuyla kontrol edilebilir).
+
+1. [Releases](https://github.com/MelihAhmetKocaman/RestoranOtomasyonu/releases) sayfasından
+   `RestoranOtomasyonu-Kurulum-1.0.0.exe` dosyasını indirip çalıştırın.
+2. "Yalnızca geçerli kullanıcı için kurulsun" seçeneği yönetici izni istemez.
+3. Bilgiler sayfasını okuyup **Sonraki**, kurulum klasörünü onaylayıp **Sonraki**, isterseniz masaüstü kısayolunu
+   seçip **Sonraki** ve **Kur** düğmelerine tıklayın. LocalDB bulunamazsa kurulum sizi uyarır.
+4. Kurulum sonrası bilgiler sayfasında ilk açılış ve Gemini anahtarı anlatılır. **Bitti** ile uygulama başlar;
+   ilk açılışta veritabanı ve örnek veriler otomatik oluşturulur.
+
+| | | |
+|---|---|---|
+| ![Kurulum kipi](docs/screenshots/kurulum/01-kurulum-kipi.png) | ![Bilgiler](docs/screenshots/kurulum/02-bilgi.png) | ![Kurulum klasörü](docs/screenshots/kurulum/03-hedef-klasor.png) |
+| ![Ek işlemler](docs/screenshots/kurulum/04-ek-islemler.png) | ![Kurulmaya hazır](docs/screenshots/kurulum/05-kurulmaya-hazir.png) | ![Kuruluyor](docs/screenshots/kurulum/06-kuruluyor.png) |
+| ![Kurulum sonrası bilgiler](docs/screenshots/kurulum/07-kurulum-sonrasi-bilgi.png) | ![Tamamlandı](docs/screenshots/kurulum/08-tamamlandi.png) | ![İlk açılış](docs/screenshots/kurulum/09-ilk-acilis.png) |
+
+Uygulama Denetim Masası > Programlar bölümünden kaldırılabilir. Kaldırma veritabanını silmez.
+
+### Kaynak koddan çalıştırma
+
+#### Gereksinimler
 
 - Windows 10/11
 - Visual Studio 2026 Community (".NET masaüstü geliştirme" iş yükü) ve .NET 10 SDK veya üstü
@@ -161,20 +221,20 @@ RestoranOtomasyonu.sln
 - DevExpress WinForms 26.1 (30 günlük deneme sürümü yeterlidir)
 - Google Gemini API anahtarı (yalnızca yapay zekâ özellikleri için)
 
-### 1. DevExpress denemesini kurun
+#### 1. DevExpress denemesini kurun
 
 [devexpress.com](https://www.devexpress.com/products/try/) adresinden **Unified Installer**'ı indirip WinForms
 bileşenlerini kurun. Kurulum, Visual Studio'ya `DevExpress 26.1 Local` adlı bir NuGet kaynağı ekler;
 `dotnet nuget list source` komutuyla görülebilir.
 
-### 2. Projeyi indirin
+#### 2. Projeyi indirin
 
 ```powershell
 git clone https://github.com/MelihAhmetKocaman/RestoranOtomasyonu.git
 cd RestoranOtomasyonu
 ```
 
-### 3. Bağlantı ayarını oluşturun
+#### 3. Bağlantı ayarını oluşturun
 
 Bağlantı dizesi repoda tutulmaz. Örnek dosyayı kopyalayın, gerekirse sunucu adını değiştirin:
 
@@ -182,7 +242,7 @@ Bağlantı dizesi repoda tutulmaz. Örnek dosyayı kopyalayın, gerekirse sunucu
 Copy-Item RestoranOtomasyonu.WinUI\appsettings.example.json RestoranOtomasyonu.WinUI\appsettings.json
 ```
 
-### 4. Veritabanı
+#### 4. Veritabanı
 
 Uygulama ilk açılışta bekleyen migration'ları kendisi uygular; LocalDB üzerinde `RestoranOtomasyonuDb`
 veritabanı, tablolar ve örnek veriler (5 kategori, 24 ürün, 12 masa, 3 personel) otomatik oluşur.
@@ -195,7 +255,7 @@ dotnet ef database update --project RestoranOtomasyonu.DataAccess --startup-proj
 
 Veritabanına bağlanılamazsa uygulama açılış ekranından sonra nedenini bildiren bir mesaj gösterir.
 
-### 5. Gemini API anahtarını tanımlayın
+#### 5. Gemini API anahtarını tanımlayın
 
 [aistudio.google.com](https://aistudio.google.com/apikey) adresinden ücretsiz bir anahtar alın ve kullanıcı ortam
 değişkeni olarak kaydedin. Anahtar koda veya repoya yazılmaz.
@@ -209,11 +269,24 @@ Varsayılan model `gemini-flash-latest`'tir; başka bir model için isteğe bağ
 tanımlanabilir. Google bazı projelerde ücretsiz kullanımı kapatır; bu durumda uygulama "faturalandırmayı açın ya da
 başka bir hesapla anahtar alın" uyarısı verir.
 
-### 6. Çalıştırın
+#### 6. Çalıştırın
 
 `RestoranOtomasyonu.sln` dosyasını Visual Studio ile açın, `RestoranOtomasyonu.WinUI` projesini başlangıç projesi
 yapıp **F5** ile çalıştırın. Komut satırından:
 
 ```powershell
 dotnet run --project RestoranOtomasyonu.WinUI
+```
+
+Uygulamanın exe dosyasının adı `RestoranOtomasyonu.exe`'dir.
+
+#### 7. Kurulum dosyasını oluşturun (isteğe bağlı)
+
+[Inno Setup 6](https://jrsoftware.org/isinfo.php) kuruluyken repo kökünden şu komut uygulamayı self-contained
+olarak yayınlar (`publish\win-x64`) ve `Setup\Cikti\RestoranOtomasyonu-Kurulum-<sürüm>.exe` dosyasını üretir.
+Sürüm numarası `RestoranOtomasyonu.WinUI.csproj` içindeki `Version` değerinden okunur.
+
+```powershell
+winget install --id JRSoftware.InnoSetup -e
+powershell -ExecutionPolicy Bypass -File Setup\KurulumOlustur.ps1
 ```
