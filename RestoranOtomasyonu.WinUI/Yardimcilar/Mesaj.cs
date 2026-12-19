@@ -23,14 +23,16 @@ internal static class Mesaj
 
     /// <summary>
     /// Yakalanan istisnayı türüne göre gösterir: iş kuralı ve doğrulama hataları uyarı,
-    /// veritabanı ve beklenmeyen hatalar hata simgesiyle.
+    /// veritabanı ve beklenmeyen hatalar hata simgesiyle. Teknik hatalar ayrıca günlüğe yazılır
+    /// (HataGunlugu); kullanıcıya günlük dosyasının yeri söylenir.
     /// </summary>
     public static void Hata(Exception ex)
     {
         switch (ex)
         {
             case VeritabaniException veritabani:
-                XtraMessageBox.Show(veritabani.Message, veritabani.Baslik, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                XtraMessageBox.Show(veritabani.Message + GunlugeYaz(veritabani), veritabani.Baslik,
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
                 break;
             case RestoranException restoran:
                 XtraMessageBox.Show(restoran.Message, restoran.Baslik, MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -40,11 +42,20 @@ internal static class Mesaj
                 XtraMessageBox.Show(arguman.Message, "Geçersiz bilgi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 break;
             default:
-                XtraMessageBox.Show($"Beklenmeyen bir hata oluştu:{Environment.NewLine}{ex.Message}",
+                XtraMessageBox.Show($"Beklenmeyen bir hata oluştu:{Environment.NewLine}{ex.Message}{GunlugeYaz(ex)}",
                     "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 break;
         }
     }
+
+    /// <summary>
+    /// Hatanın ayrıntısını günlüğe yazar ve mesajın sonuna eklenecek kısa açıklamayı döndürür.
+    /// Günlük yazılamazsa boş metin döner.
+    /// </summary>
+    private static string GunlugeYaz(Exception ex) =>
+        HataGunlugu.Yaz(ex)
+            ? $"{Environment.NewLine}{Environment.NewLine}Ayrıntılar hata günlüğüne yazıldı:{Environment.NewLine}{HataGunlugu.BugununDosyasi}"
+            : string.Empty;
 
     /// <summary>
     /// Bir işlemi try/catch içinde çalıştırır; hata olursa mesaj gösterir.

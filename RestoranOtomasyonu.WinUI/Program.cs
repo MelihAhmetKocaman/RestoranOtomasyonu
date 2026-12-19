@@ -29,11 +29,26 @@ static class Program
                 Mesaj.Hata(ex);
         };
 
+        // Aynı anda iki kopya açılırsa iki pencere aynı masaya sipariş girebilir; ikinci kopya açılmaz.
+        using var tekKopya = new Mutex(initiallyOwned: true, TekKopyaAdi, out var ilkKopya);
+        if (!ilkKopya)
+        {
+            Mesaj.Bilgi("Restoran Otomasyonu zaten açık. Görev çubuğundaki pencereyi kullanın.");
+            return;
+        }
+
+        HataGunlugu.EskileriTemizle();
         if (!VeritabaniniHazirla())
             return;
 
         Application.Run(new AnaForm());
     }
+
+    /// <summary>
+    /// Uygulamanın tek kopya çalışmasını sağlayan kilidin (Mutex) adı. Kurulum programı da aynı adı
+    /// kullanarak uygulama açıkken güncelleme ya da kaldırma yapılmasını engeller.
+    /// </summary>
+    internal const string TekKopyaAdi = "RestoranOtomasyonu.TekKopya";
 
     /// <summary>
     /// Açılış ekranı gösterirken bekleyen migration'ları uygular.
